@@ -63,13 +63,13 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
     ...(!camp.main.includes(p.id) ? { special: { names: ['若為團主主推'], tiers: tiersOf(p) } } : {}),
   }));
   const pageCombos = shownCombos.map((c) => ({
-    remark: [c.status === 'on' ? '' : c.status === 'special' ? '⚠ 特殊情況才使用（預覽用，不公開）' : '⚠ 待確認（預覽用，尚未正式公開）', c.remark && c.status !== 'on' ? c.remark : '', c.price2026 && c.price2026 !== c.price ? `2026 年同組合價 $${c.price2026.toLocaleString()}（今年 $${c.price.toLocaleString()}，${c.price > c.price2026 ? '調高' : '調低'} ${Math.abs(((c.price - c.price2026) / c.price2026) * 100).toFixed(1)}%）` : ''].filter(Boolean).join('\n'),
-    p26: c.price2026 && c.price2026 !== c.price ? c.price2026 : 0, comboGift: '', comboGiftValue: 0, img: '', isOffShelf: false, onOfficial: false,
+    remark: [c.status === 'on' ? '' : c.status === 'special' ? '⚠ 特殊情況才使用（預覽用，不公開）' : '⚠ 待確認（預覽用，尚未正式公開）', c.remark && c.status !== 'on' ? c.remark : '', c.price2026 && c.price2026 !== c.price ? `2026 年同組合價 $${c.price2026.toLocaleString()}（今年 $${c.price.toLocaleString()}，${c.price > c.price2026 ? '調高' : '調低'} ${Math.abs(((c.price - c.price2026) / c.price2026) * 100).toFixed(1)}%）${c.gift2026 ? `；2026 年組合有加贈 ${c.gift2026}，2027 不送` : ''}` : ''].filter(Boolean).join('\n'),
+    p26: c.price2026 && c.price2026 !== c.price ? c.price2026 : 0, g26: c.gift2026 || '', comboGift: '', comboGiftValue: 0, img: '', isOffShelf: false, onOfficial: false,
     name: c.name || c.items.map((i) => `${byId.get(i.id).short}${i.qty > 1 ? '×' + i.qty : ''}`).join('+'),
     items: c.items.map((i) => ({ productName: fullName(i.id), productSpec: byId.get(i.id).spec, qty: i.qty })),
     price: c.price,
   }));
-  const pageSamples = db.samples.filter((s) => s.status === 'on').map((s) => ({ name: s.name, spec: s.spec, official: s.official }));
+  const pageSamples = db.samples.filter((s) => s.status === 'on').map((s) => ({ name: byId.get(s.of)?.name || s.name, spec: s.spec, official: s.official }));
   const dataJs = `const products=${JSON.stringify(pageProducts)};const combos=${JSON.stringify(pageCombos)};const frozen=[];const oats={"flavors":[],"packages":[]};const gifts=${JSON.stringify(db.gifts)};const notices=${JSON.stringify(db.notices || [])};const plan=${JSON.stringify(db.plan || {})};const planPairs=${JSON.stringify(planPairs)};const planCD=${JSON.stringify(planCD)};const planCheap=${JSON.stringify(planCheap)};const samples=${JSON.stringify(pageSamples)};`;
   const updated = now + ' 更新';
   const draft = previewAll ? '<div class="draft-banner">⚠ 預覽模式：「組合包」包含尚未確認的 2026 匯入組合，僅供看排版，不是正式價目。</div>' : '';
