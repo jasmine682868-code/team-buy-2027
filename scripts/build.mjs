@@ -36,8 +36,9 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
   const prefix = camp.slug ? '../' : '';
   const shownCombos = db.combos.filter((c) => previewAll || c.status === 'on');
   const pageProducts = [...db.products].filter((p) => p.status === 'on').sort((a, b) => { const ia = camp.main.indexOf(a.id), ib = camp.main.indexOf(b.id); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }).map((p) => ({
-    unitLabel: unitOf(p.spec).unitLabel, bgColor: '', img: imgUrl(p.id, prefix), remark: '', isOffShelf: false, onOfficial: false,
+    unitLabel: unitOf(p.spec).unitLabel, bgColor: '', img: imgUrl(p.id, prefix), remark: p.pageRemark || '', isOffShelf: false, onOfficial: false,
     name: p.name, spec: p.spec, unit: unitOf(p.spec).unit, official: p.official,
+    launch: p.launch || '',
     tag: camp.main.includes(p.id) ? '主推' : '',
     // 主推品顯示 1/3/5 盒；其他品項只顯示單盒價（熱銷商品單入體驗專區）
     tiers: camp.main.includes(p.id) ? tiersOf(p) : tiersOf(p).slice(0, 1),
