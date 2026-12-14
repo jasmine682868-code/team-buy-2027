@@ -1,77 +1,970 @@
 {
-  "meta": {"title": "2027團購價目表", "source": "價格：2027團購價格架構頁(2026-12-08)；試用品3/5盒價與組合包：2026匯入"},
-  "campaigns": [
-    {"id": "default", "name": "標準團主", "main": ["pineapple", "aurora", "xtang"]}
-  ],
-  "products": [
-    {"id": "pineapple", "name": "鳳梨寡糖消化酵素飲", "short": "鳳梨酵素", "spec": "30包/盒", "official": 3310, "role": "main", "tiers": {"1": 2700, "3": 7640, "5": 11900}, "floor": 2380, "status": "on", "note": ""},
-    {"id": "aurora", "name": "極光煥白膠原飲", "short": "極光煥白", "spec": "30包/盒", "official": 3880, "role": "main", "tiers": {"1": 2860, "3": 8055, "5": 12530}, "floor": 2506, "status": "on", "note": ""},
-    {"id": "xtang", "name": "X糖益生菌", "short": "X糖益生菌", "spec": "30包/盒", "official": 1870, "role": "main", "tiers": {"1": 1299, "3": 3666, "5": 5830}, "floor": 1166, "status": "on", "note": ""},
-    {"id": "qingshuo", "name": "輕朔益生菌", "short": "輕朔益生菌", "spec": "30包/盒", "official": 2310, "role": "trial", "tiers": {"1": 1880, "3": 5280, "5": 8180}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "fishoil-mix", "name": "1000+ 綜合超臨界魚油", "short": "綜合魚油", "spec": "60顆/盒", "official": 1420, "role": "trial", "tiers": {"1": 999, "3": 2888, "5": 4400}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "fishoil-epa", "name": "1000+ EPA超臨界魚油", "short": "EPA魚油", "spec": "60顆/盒", "official": 1760, "role": "trial", "tiers": {"1": 1299, "3": 3699, "5": 5699}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "sleep", "name": "躺好眠數羊膠囊", "short": "躺好眠", "spec": "60顆/瓶", "official": 2180, "role": "trial", "tiers": {"1": 1860, "3": 5200, "5": 7800}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "selenium", "name": "好硒利X代謝膠囊", "short": "好硒利X", "spec": "60顆/瓶", "official": 3580, "role": "trial", "tiers": {"1": 3040, "3": 8800, "5": 14100}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "okra", "name": "狠順便秋葵膠囊", "short": "狠順便", "spec": "60顆/瓶", "official": 1480, "role": "trial", "tiers": {"1": 1250, "3": 3550, "5": 5550}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "sugarshield", "name": "緩醣盾褐藻膠囊", "short": "緩醣盾", "spec": "60顆/瓶", "official": 1880, "role": "trial", "tiers": {"1": 1590, "3": 4510, "5": 7050}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "heart", "name": "好舒芯醉茄膠囊", "short": "好舒芯", "spec": "60顆/盒", "official": 1690, "role": "trial", "tiers": {"1": 1450, "3": 4060, "5": 6300}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "yangmi", "name": "養泌法豐盈膠囊", "short": "養泌法", "spec": "60顆/盒", "official": 1580, "role": "trial", "tiers": {"1": 1340, "3": 3790, "5": 5925}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "anthocyanin", "name": "花青素透明質酸鈉果凍+", "short": "花青素果凍+", "spec": "20包/盒", "official": 1860, "role": "trial", "tiers": {"1": 1580, "3": 4460, "5": 6975}, "status": "on", "note": "1盒價為2027架構頁；3/5盒價沿用2026，待確認"},
-    {"id": "bgroup", "name": "頂級亮妍B群2.0", "short": "亮妍B群", "spec": "60顆/瓶", "official": 1920, "role": "trial", "tiers": {"1": 1680, "3": 4680, "5": 7380}, "status": "off", "note": "2027架構頁未列此品項，沿用2026資料"},
-    {"id": "gold", "name": "黃金舒復膠囊", "short": "黃金舒復", "spec": "60顆/瓶", "official": 2180, "role": "trial", "tiers": {"1": 1760, "3": 4990, "5": 7800}, "status": "off", "note": "2027架構頁未列此品項，沿用2026資料"},
-    {"id": "spirit", "name": "SPIRIT'S SECRET 泌妍煥髮精華", "short": "泌妍煥髮精華", "spec": "5瓶/盒", "official": 7700, "role": "trial", "tiers": {"1": 6888, "3": 19600, "5": 0}, "status": "off", "note": "2027架構頁未列此品項，沿用2026資料"}
-  ],
-  "samples": [
-    {"id": "pineapple-2", "of": "pineapple", "name": "鳳梨酵素", "spec": "2包/盒", "official": 299, "status": "on"},
-    {"id": "pineapple-7", "of": "pineapple", "name": "鳳梨酵素", "spec": "7包/盒", "official": 899, "status": "on"},
-    {"id": "aurora-2", "of": "aurora", "name": "極光煥白", "spec": "2包/盒", "official": 399, "status": "on"},
-    {"id": "aurora-7", "of": "aurora", "name": "極光煥白", "spec": "7包/盒", "official": 1080, "status": "off"},
-    {"id": "xtang-7", "of": "xtang", "name": "X糖益生菌", "spec": "7包/盒", "official": 620, "status": "on"},
-    {"id": "qingshuo-7", "of": "qingshuo", "name": "輕朔益生菌", "spec": "7包/盒", "official": 680, "status": "on"},
-    {"id": "sugarshield-14", "of": "sugarshield", "name": "緩醣盾", "spec": "14顆/袋", "official": 599, "status": "on"},
-    {"id": "sugarshield-40", "of": "sugarshield", "name": "緩醣盾", "spec": "40顆/袋", "official": 1347, "status": "on"},
-    {"id": "sleep-14", "of": "sleep", "name": "躺好眠", "spec": "14顆/袋", "official": 599, "status": "on"},
-    {"id": "sleep-40", "of": "sleep", "name": "躺好眠", "spec": "40顆/袋", "official": 1450, "status": "on"},
-    {"id": "selenium-14", "of": "selenium", "name": "好硒利X", "spec": "14顆/袋", "official": 888, "status": "on"},
-    {"id": "okra-14", "of": "okra", "name": "狠順便", "spec": "14顆/袋", "official": 499, "status": "on"},
-    {"id": "fishoil-mix-10", "of": "fishoil-mix", "name": "綜合魚油", "spec": "10顆/袋", "official": 299, "status": "on"},
-    {"id": "yangmi-14", "of": "yangmi", "name": "養泌法", "spec": "14顆/袋", "official": 499, "status": "on"},
-    {"id": "yangmi-40", "of": "yangmi", "name": "養泌法", "spec": "40顆/袋", "official": 1180, "status": "on"}
-  ],
-  "combos": [
-    {"id": "combo-01", "name": "鳳梨消化酵素(30入)+X糖益生菌3.0(30入)", "items": [{"id": "pineapple", "qty": 1}, {"id": "xtang", "qty": 1}], "price": 4145, "campaign": "default", "status": "review", "note": "2026匯入，待確認；2026 贈品「X糖益生菌7入」，2027 X糖不送贈品，已移除"},
-    {"id": "combo-02", "name": "輕朔益生菌(30入)+X糖益生菌3.0(30入)", "items": [{"id": "xtang", "qty": 1}, {"id": "qingshuo", "qty": 1}], "price": 3428, "campaign": "default", "status": "review", "note": "2026匯入，待確認；2026 贈品「X糖益生菌7入」，2027 X糖不送贈品，已移除"},
-    {"id": "combo-03", "name": "緩醣盾褐藻膠囊+輕朔益生菌(30入)", "items": [{"id": "sugarshield", "qty": 1}, {"id": "qingshuo", "qty": 1}], "price": 3399, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-04", "name": "", "items": [{"id": "xtang", "qty": 1}, {"id": "sugarshield", "qty": 1}], "price": 2699, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-05", "name": "", "items": [{"id": "selenium", "qty": 1}, {"id": "sugarshield", "qty": 1}], "price": 4188, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-06", "name": "", "items": [{"id": "okra", "qty": 1}, {"id": "sugarshield", "qty": 1}], "price": 2788, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-07", "name": "", "items": [{"id": "sleep", "qty": 1}, {"id": "sugarshield", "qty": 1}], "price": 3299, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-08", "name": "", "items": [{"id": "fishoil-epa", "qty": 1}, {"id": "gold", "qty": 1}], "price": 2666, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-09", "name": "", "items": [{"id": "pineapple", "qty": 1}, {"id": "fishoil-mix", "qty": 1}], "price": 3300, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-10", "name": "", "items": [{"id": "fishoil-mix", "qty": 1}, {"id": "fishoil-epa", "qty": 1}], "price": 2238, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-11", "name": "", "items": [{"id": "pineapple", "qty": 1}, {"id": "xtang", "qty": 1}, {"id": "sugarshield", "qty": 1}], "price": 5399, "campaign": "default", "status": "review", "note": "2026匯入，待確認；2026 贈品「X糖益生菌7入」，2027 X糖不送贈品，已移除"},
-    {"id": "combo-12", "name": "", "items": [{"id": "aurora-7", "qty": 2}], "price": 1399, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-13", "name": "", "items": [{"id": "aurora", "qty": 1}, {"id": "yangmi", "qty": 1}], "price": 4090, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-14", "name": "", "items": [{"id": "pineapple-7", "qty": 2}], "price": 1399, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-15", "name": "", "items": [{"id": "pineapple-7", "qty": 1}, {"id": "xtang-7", "qty": 1}, {"id": "qingshuo-7", "qty": 1}], "price": 1299, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-16", "name": "", "items": [{"id": "pineapple-7", "qty": 1}, {"id": "xtang-7", "qty": 1}, {"id": "okra-14", "qty": 1}], "price": 1299, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-17", "name": "", "items": [{"id": "xtang", "qty": 1}, {"id": "qingshuo", "qty": 1}, {"id": "sugarshield", "qty": 1}], "price": 4599, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-18", "name": "", "items": [{"id": "aurora", "qty": 1}, {"id": "sleep", "qty": 1}], "price": 4599, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-19", "name": "", "items": [{"id": "pineapple", "qty": 1}, {"id": "selenium", "qty": 1}], "price": 5099, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-20", "name": "", "items": [{"id": "pineapple-7", "qty": 1}, {"id": "aurora-7", "qty": 1}, {"id": "sleep-14", "qty": 1}], "price": 1899, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-21", "name": "", "items": [{"id": "pineapple", "qty": 1}, {"id": "okra", "qty": 1}], "price": 3830, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-22", "name": "", "items": [{"id": "pineapple", "qty": 1}, {"id": "fishoil-epa", "qty": 1}], "price": 3988, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-23", "name": "", "items": [{"id": "xtang", "qty": 1}, {"id": "aurora", "qty": 1}], "price": 4399, "campaign": "default", "status": "review", "note": "2026匯入，待確認；2026 贈品「X糖益生菌3.0(7入/盒裝)」，2027 X糖不送贈品，已移除"},
-    {"id": "combo-24", "name": "", "items": [{"id": "pineapple-7", "qty": 1}, {"id": "aurora-7", "qty": 1}], "price": 1580, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-25", "name": "", "items": [{"id": "sleep", "qty": 1}, {"id": "heart", "qty": 1}], "price": 3088, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-26", "name": "", "items": [{"id": "aurora", "qty": 1}, {"id": "selenium", "qty": 1}], "price": 5999, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-27", "name": "", "items": [{"id": "pineapple", "qty": 1}, {"id": "aurora", "qty": 1}], "price": 5399, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-28", "name": "", "items": [{"id": "xtang", "qty": 1}, {"id": "okra", "qty": 1}], "price": 2599, "campaign": "default", "status": "review", "note": "2026匯入，待確認"},
-    {"id": "combo-29", "name": "", "items": [{"id": "xtang", "qty": 1}, {"id": "okra", "qty": 1}, {"id": "selenium", "qty": 1}], "price": 5099, "campaign": "default", "status": "review", "note": "2026匯入，待確認"}
-  ],
-  "gifts": [
-    {"threshold": 3000, "gift": "體驗包 1 份（選沒買的那支）", "limit": null},
-    {"threshold": 6000, "gift": "7 入小包裝 1 盒（X糖／鳳梨／極光 7 包）", "limit": null},
-    {"threshold": 10000, "gift": "試用品正裝 1 盒（狠順便／養泌法等）", "limit": null}
-  ]
+ "meta": {
+  "title": "2027團購價目表",
+  "source": "價格：2027團購價格架構頁(2026-12-08)；試用品3/5盒價與組合包：2026匯入"
+ },
+ "campaigns": [
+  {
+   "id": "default",
+   "name": "標準團主",
+   "slug": "",
+   "main": [
+    "pineapple",
+    "aurora",
+    "xtang"
+   ],
+   "short": "標準團主"
+  }
+ ],
+ "products": [
+  {
+   "id": "pineapple",
+   "name": "鳳梨寡糖消化酵素飲",
+   "short": "鳳梨酵素",
+   "spec": "30包/盒",
+   "official": 3310,
+   "role": "main",
+   "tiers": {
+    "1": 2700,
+    "3": 7640,
+    "5": 11900
+   },
+   "floor": 2380,
+   "status": "on",
+   "note": ""
+  },
+  {
+   "id": "aurora",
+   "name": "極光煥白膠原飲",
+   "short": "極光煥白",
+   "spec": "30包/盒",
+   "official": 3880,
+   "role": "main",
+   "tiers": {
+    "1": 2860,
+    "3": 8055,
+    "5": 12530
+   },
+   "floor": 2506,
+   "status": "on",
+   "note": ""
+  },
+  {
+   "id": "xtang",
+   "name": "X糖益生菌",
+   "short": "X糖益生菌",
+   "spec": "30包/盒",
+   "official": 1870,
+   "role": "main",
+   "tiers": {
+    "1": 1299,
+    "3": 3666,
+    "5": 5830
+   },
+   "floor": 1166,
+   "status": "on",
+   "note": ""
+  },
+  {
+   "id": "qingshuo",
+   "name": "輕朔益生菌",
+   "short": "輕朔益生菌",
+   "spec": "30包/盒",
+   "official": 2310,
+   "role": "trial",
+   "tiers": {
+    "1": 1880,
+    "3": 5280,
+    "5": 8180
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "fishoil-mix",
+   "name": "1000+ 綜合超臨界魚油",
+   "short": "綜合魚油",
+   "spec": "60顆/盒",
+   "official": 1420,
+   "role": "trial",
+   "tiers": {
+    "1": 999,
+    "3": 2888,
+    "5": 4400
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "fishoil-epa",
+   "name": "1000+ EPA超臨界魚油",
+   "short": "EPA魚油",
+   "spec": "60顆/盒",
+   "official": 1760,
+   "role": "trial",
+   "tiers": {
+    "1": 1299,
+    "3": 3699,
+    "5": 5699
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "sleep",
+   "name": "躺好眠數羊膠囊",
+   "short": "躺好眠",
+   "spec": "60顆/瓶",
+   "official": 2180,
+   "role": "trial",
+   "tiers": {
+    "1": 1860,
+    "3": 5200,
+    "5": 7800
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "selenium",
+   "name": "好硒利X代謝膠囊",
+   "short": "好硒利X",
+   "spec": "60顆/瓶",
+   "official": 3580,
+   "role": "trial",
+   "tiers": {
+    "1": 3040,
+    "3": 8800,
+    "5": 14100
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "okra",
+   "name": "狠順便秋葵膠囊",
+   "short": "狠順便",
+   "spec": "60顆/瓶",
+   "official": 1480,
+   "role": "trial",
+   "tiers": {
+    "1": 1250,
+    "3": 3550,
+    "5": 5550
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "sugarshield",
+   "name": "緩醣盾褐藻膠囊",
+   "short": "緩醣盾",
+   "spec": "60顆/瓶",
+   "official": 1880,
+   "role": "trial",
+   "tiers": {
+    "1": 1590,
+    "3": 4510,
+    "5": 7050
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "heart",
+   "name": "好舒芯醉茄膠囊",
+   "short": "好舒芯",
+   "spec": "60顆/盒",
+   "official": 1690,
+   "role": "trial",
+   "tiers": {
+    "1": 1450,
+    "3": 4060,
+    "5": 6300
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "yangmi",
+   "name": "養泌法豐盈膠囊",
+   "short": "養泌法",
+   "spec": "60顆/盒",
+   "official": 1580,
+   "role": "trial",
+   "tiers": {
+    "1": 1340,
+    "3": 3790,
+    "5": 5925
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "anthocyanin",
+   "name": "花青素透明質酸鈉果凍+",
+   "short": "花青素果凍+",
+   "spec": "20包/盒",
+   "official": 1860,
+   "role": "trial",
+   "tiers": {
+    "1": 1580,
+    "3": 4460,
+    "5": 6975
+   },
+   "status": "on",
+   "note": "1盒價為2027架構頁；3/5盒價沿用2026（使用者 12/14 確認）"
+  },
+  {
+   "id": "bgroup",
+   "name": "頂級亮妍B群2.0",
+   "short": "亮妍B群",
+   "spec": "60顆/瓶",
+   "official": 1920,
+   "role": "trial",
+   "tiers": {
+    "1": 1680,
+    "3": 4680,
+    "5": 7380
+   },
+   "status": "off",
+   "note": "2027架構頁未列此品項，沿用2026資料"
+  },
+  {
+   "id": "gold",
+   "name": "黃金舒復膠囊",
+   "short": "黃金舒復",
+   "spec": "60顆/瓶",
+   "official": 2180,
+   "role": "trial",
+   "tiers": {
+    "1": 1760,
+    "3": 4990,
+    "5": 7800
+   },
+   "status": "off",
+   "note": "2027架構頁未列此品項，沿用2026資料"
+  },
+  {
+   "id": "spirit",
+   "name": "SPIRIT'S SECRET 泌妍煥髮精華",
+   "short": "泌妍煥髮精華",
+   "spec": "5瓶/盒",
+   "official": 7700,
+   "role": "trial",
+   "tiers": {
+    "1": 6888,
+    "3": 19600,
+    "5": 0
+   },
+   "status": "off",
+   "note": "2027架構頁未列此品項，沿用2026資料"
+  }
+ ],
+ "samples": [
+  {
+   "id": "pineapple-2",
+   "of": "pineapple",
+   "name": "鳳梨酵素",
+   "spec": "2包/盒",
+   "official": 299,
+   "status": "on"
+  },
+  {
+   "id": "pineapple-7",
+   "of": "pineapple",
+   "name": "鳳梨酵素",
+   "spec": "7包/盒",
+   "official": 899,
+   "status": "on"
+  },
+  {
+   "id": "aurora-2",
+   "of": "aurora",
+   "name": "極光煥白",
+   "spec": "2包/盒",
+   "official": 399,
+   "status": "on"
+  },
+  {
+   "id": "aurora-7",
+   "of": "aurora",
+   "name": "極光煥白",
+   "spec": "7包/盒",
+   "official": 1080,
+   "status": "off"
+  },
+  {
+   "id": "xtang-7",
+   "of": "xtang",
+   "name": "X糖益生菌",
+   "spec": "7包/盒",
+   "official": 620,
+   "status": "on"
+  },
+  {
+   "id": "qingshuo-7",
+   "of": "qingshuo",
+   "name": "輕朔益生菌",
+   "spec": "7包/盒",
+   "official": 680,
+   "status": "on"
+  },
+  {
+   "id": "sugarshield-14",
+   "of": "sugarshield",
+   "name": "緩醣盾",
+   "spec": "14顆/袋",
+   "official": 599,
+   "status": "on"
+  },
+  {
+   "id": "sugarshield-40",
+   "of": "sugarshield",
+   "name": "緩醣盾",
+   "spec": "40顆/袋",
+   "official": 1347,
+   "status": "on"
+  },
+  {
+   "id": "sleep-14",
+   "of": "sleep",
+   "name": "躺好眠",
+   "spec": "14顆/袋",
+   "official": 599,
+   "status": "on"
+  },
+  {
+   "id": "sleep-40",
+   "of": "sleep",
+   "name": "躺好眠",
+   "spec": "40顆/袋",
+   "official": 1450,
+   "status": "on"
+  },
+  {
+   "id": "selenium-14",
+   "of": "selenium",
+   "name": "好硒利X",
+   "spec": "14顆/袋",
+   "official": 888,
+   "status": "on"
+  },
+  {
+   "id": "okra-14",
+   "of": "okra",
+   "name": "狠順便",
+   "spec": "14顆/袋",
+   "official": 499,
+   "status": "on"
+  },
+  {
+   "id": "fishoil-mix-10",
+   "of": "fishoil-mix",
+   "name": "綜合魚油",
+   "spec": "10顆/袋",
+   "official": 299,
+   "status": "on"
+  },
+  {
+   "id": "yangmi-14",
+   "of": "yangmi",
+   "name": "養泌法",
+   "spec": "14顆/袋",
+   "official": 499,
+   "status": "on"
+  },
+  {
+   "id": "yangmi-40",
+   "of": "yangmi",
+   "name": "養泌法",
+   "spec": "40顆/袋",
+   "official": 1180,
+   "status": "on"
+  }
+ ],
+ "combos": [
+  {
+   "id": "combo-01",
+   "name": "鳳梨消化酵素(30入)+X糖益生菌3.0(30入)",
+   "items": [
+    {
+     "id": "pineapple",
+     "qty": 1
+    },
+    {
+     "id": "xtang",
+     "qty": 1
+    }
+   ],
+   "price": 4145,
+   "status": "review",
+   "note": "2026匯入，待確認；2026 贈品「X糖益生菌7入」，2027 X糖不送贈品，已移除",
+   "remark": "X糖降價後比單買貴，等新價",
+   "price2026": 4145
+  },
+  {
+   "id": "combo-02",
+   "name": "輕朔益生菌(30入)+X糖益生菌3.0(30入)",
+   "items": [
+    {
+     "id": "xtang",
+     "qty": 1
+    },
+    {
+     "id": "qingshuo",
+     "qty": 1
+    }
+   ],
+   "price": 3428,
+   "status": "review",
+   "note": "2026匯入，待確認；2026 贈品「X糖益生菌7入」，2027 X糖不送贈品，已移除",
+   "remark": "X糖降價後比單買貴，等新價",
+   "price2026": 3428
+  },
+  {
+   "id": "combo-03",
+   "name": "緩醣盾褐藻膠囊+輕朔益生菌(30入)",
+   "items": [
+    {
+     "id": "sugarshield",
+     "qty": 1
+    },
+    {
+     "id": "qingshuo",
+     "qty": 1
+    }
+   ],
+   "price": 3399,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 3399
+  },
+  {
+   "id": "combo-04",
+   "name": "",
+   "items": [
+    {
+     "id": "xtang",
+     "qty": 1
+    },
+    {
+     "id": "sugarshield",
+     "qty": 1
+    }
+   ],
+   "price": 2699,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 2699
+  },
+  {
+   "id": "combo-05",
+   "name": "",
+   "items": [
+    {
+     "id": "selenium",
+     "qty": 1
+    },
+    {
+     "id": "sugarshield",
+     "qty": 1
+    }
+   ],
+   "price": 4188,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 4188
+  },
+  {
+   "id": "combo-06",
+   "name": "",
+   "items": [
+    {
+     "id": "okra",
+     "qty": 1
+    },
+    {
+     "id": "sugarshield",
+     "qty": 1
+    }
+   ],
+   "price": 2788,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 2788
+  },
+  {
+   "id": "combo-07",
+   "name": "",
+   "items": [
+    {
+     "id": "sleep",
+     "qty": 1
+    },
+    {
+     "id": "sugarshield",
+     "qty": 1
+    }
+   ],
+   "price": 3299,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 3299
+  },
+  {
+   "id": "combo-08",
+   "name": "",
+   "items": [
+    {
+     "id": "fishoil-epa",
+     "qty": 1
+    },
+    {
+     "id": "gold",
+     "qty": 1
+    }
+   ],
+   "price": 2666,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "含已下架黃金舒復",
+   "price2026": 2666
+  },
+  {
+   "id": "combo-09",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple",
+     "qty": 1
+    },
+    {
+     "id": "fishoil-mix",
+     "qty": 1
+    }
+   ],
+   "price": 3300,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 3300
+  },
+  {
+   "id": "combo-10",
+   "name": "",
+   "items": [
+    {
+     "id": "fishoil-mix",
+     "qty": 1
+    },
+    {
+     "id": "fishoil-epa",
+     "qty": 1
+    }
+   ],
+   "price": 2238,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 2238
+  },
+  {
+   "id": "combo-11",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple",
+     "qty": 1
+    },
+    {
+     "id": "xtang",
+     "qty": 1
+    },
+    {
+     "id": "sugarshield",
+     "qty": 1
+    }
+   ],
+   "price": 5399,
+   "status": "on",
+   "note": "2026匯入，待確認；2026 贈品「X糖益生菌7入」，2027 X糖不送贈品，已移除",
+   "price2026": 5399
+  },
+  {
+   "id": "combo-12",
+   "name": "",
+   "items": [
+    {
+     "id": "aurora-7",
+     "qty": 2
+    }
+   ],
+   "price": 1399,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "體驗包",
+   "price2026": 1399
+  },
+  {
+   "id": "combo-13",
+   "name": "",
+   "items": [
+    {
+     "id": "aurora",
+     "qty": 1
+    },
+    {
+     "id": "yangmi",
+     "qty": 1
+    }
+   ],
+   "price": 4090,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 4090
+  },
+  {
+   "id": "combo-14",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 2
+    }
+   ],
+   "price": 1399,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "體驗包",
+   "price2026": 1399
+  },
+  {
+   "id": "combo-15",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 1
+    },
+    {
+     "id": "xtang-7",
+     "qty": 1
+    },
+    {
+     "id": "qingshuo-7",
+     "qty": 1
+    }
+   ],
+   "price": 1299,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "體驗包",
+   "price2026": 1299
+  },
+  {
+   "id": "combo-16",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 1
+    },
+    {
+     "id": "xtang-7",
+     "qty": 1
+    },
+    {
+     "id": "okra-14",
+     "qty": 1
+    }
+   ],
+   "price": 1299,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "體驗包",
+   "price2026": 1299
+  },
+  {
+   "id": "combo-17",
+   "name": "",
+   "items": [
+    {
+     "id": "xtang",
+     "qty": 1
+    },
+    {
+     "id": "qingshuo",
+     "qty": 1
+    },
+    {
+     "id": "sugarshield",
+     "qty": 1
+    }
+   ],
+   "price": 4599,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 4599
+  },
+  {
+   "id": "combo-18",
+   "name": "",
+   "items": [
+    {
+     "id": "aurora",
+     "qty": 1
+    },
+    {
+     "id": "sleep",
+     "qty": 1
+    }
+   ],
+   "price": 4599,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 4599
+  },
+  {
+   "id": "combo-19",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple",
+     "qty": 1
+    },
+    {
+     "id": "selenium",
+     "qty": 1
+    }
+   ],
+   "price": 5099,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 5099
+  },
+  {
+   "id": "combo-20",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 1
+    },
+    {
+     "id": "aurora-7",
+     "qty": 1
+    },
+    {
+     "id": "sleep-14",
+     "qty": 1
+    }
+   ],
+   "price": 1899,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "體驗包",
+   "price2026": 1899
+  },
+  {
+   "id": "combo-21",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple",
+     "qty": 1
+    },
+    {
+     "id": "okra",
+     "qty": 1
+    }
+   ],
+   "price": 3830,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 3830
+  },
+  {
+   "id": "combo-22",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple",
+     "qty": 1
+    },
+    {
+     "id": "fishoil-epa",
+     "qty": 1
+    }
+   ],
+   "price": 3988,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 3988
+  },
+  {
+   "id": "combo-23",
+   "name": "",
+   "items": [
+    {
+     "id": "xtang",
+     "qty": 1
+    },
+    {
+     "id": "aurora",
+     "qty": 1
+    }
+   ],
+   "price": 4399,
+   "status": "review",
+   "note": "2026匯入，待確認；2026 贈品「X糖益生菌3.0(7入/盒裝)」，2027 X糖不送贈品，已移除",
+   "remark": "X糖降價後比單買貴，等新價",
+   "price2026": 4399
+  },
+  {
+   "id": "combo-24",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 1
+    },
+    {
+     "id": "aurora-7",
+     "qty": 1
+    }
+   ],
+   "price": 1580,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "體驗包",
+   "price2026": 1580
+  },
+  {
+   "id": "combo-25",
+   "name": "",
+   "items": [
+    {
+     "id": "sleep",
+     "qty": 1
+    },
+    {
+     "id": "heart",
+     "qty": 1
+    }
+   ],
+   "price": 3088,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 3088
+  },
+  {
+   "id": "combo-26",
+   "name": "",
+   "items": [
+    {
+     "id": "aurora",
+     "qty": 1
+    },
+    {
+     "id": "selenium",
+     "qty": 1
+    }
+   ],
+   "price": 5999,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "比單買貴99，等新價",
+   "price2026": 5999
+  },
+  {
+   "id": "combo-27",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple",
+     "qty": 1
+    },
+    {
+     "id": "aurora",
+     "qty": 1
+    }
+   ],
+   "price": 5399,
+   "status": "on",
+   "note": "2026匯入，待確認",
+   "price2026": 5399
+  },
+  {
+   "id": "combo-28",
+   "name": "",
+   "items": [
+    {
+     "id": "xtang",
+     "qty": 1
+    },
+    {
+     "id": "okra",
+     "qty": 1
+    }
+   ],
+   "price": 2599,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "待主管確認：2026舊網頁有，但主管表沒有此組合",
+   "price2026": 2599
+  },
+  {
+   "id": "combo-29",
+   "name": "",
+   "items": [
+    {
+     "id": "xtang",
+     "qty": 1
+    },
+    {
+     "id": "okra",
+     "qty": 1
+    },
+    {
+     "id": "selenium",
+     "qty": 1
+    }
+   ],
+   "price": 5099,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "待主管確認：2026舊網頁有，但主管表沒有此組合",
+   "price2026": 5099
+  }
+ ],
+ "gifts": [
+  {
+   "threshold": 3500,
+   "gift": "體驗包 1 份（選沒買的那支）",
+   "limit": null
+  },
+  {
+   "threshold": 6000,
+   "gift": "7 入小包裝 1 盒（X糖／鳳梨／極光 7 包）",
+   "limit": null
+  },
+  {
+   "threshold": 10000,
+   "gift": "試用品正裝 1 盒（狠順便／養泌法等）",
+   "limit": null
+  }
+ ],
+ "notices": [
+  {
+   "text": "團購價不與官網其他優惠合併（含新客購物金 500、官網優惠券、滿額折抵、會員等級價）。",
+   "pending": false
+  },
+  {
+   "text": "紅利回饋可累積、可折抵。",
+   "pending": false
+  },
+  {
+   "text": "團購專用 200 元折價券：希望新註冊領 500 購物金的同時也能領取；折抵門檻為「滿 2,000 全折」或「無門檻」。",
+   "pending": true
+  }
+ ]
 }

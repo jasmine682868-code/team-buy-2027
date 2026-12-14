@@ -70,18 +70,15 @@ for (const c of db.combos) {
   if (hasOff) add('含已下架品項');
   if (!hasSample) {
     if (c.price > sumTrial) add(`比單買還貴：組合價 ${yen(c.price)} > 各品1盒價相加 ${yen(sumTrial)}（貴 ${yen(c.price - sumTrial)}）`);
-    // 組合規則：依團主方案的主推清單
-    const camp = campaigns.get(c.campaign);
-    if (!camp) add(`團主方案 ${c.campaign} 不存在`);
-    else {
-      const items = c.items.filter((i) => byId.get(i.id)?.kind === 'product');
-      const mainQty = items.filter((i) => camp.main.includes(i.id)).reduce((a, i) => a + i.qty, 0);
-      const trialQty = items.filter((i) => !camp.main.includes(i.id)).reduce((a, i) => a + i.qty, 0);
-      // 組合搭配規則屬於「人工判斷」，只提醒（黃燈），不擋發布
-      const soft = (msg) => (c.status === 'on' ? warns : reviews).push(`組合「${title}」（${yen(c.price)}）：${msg}`);
-      if (mainQty === 0) soft(`沒有「${camp.name}」的主推品（試用＋試用，特殊團主請改指定團主方案）`);
-      else if (trialQty >= 2) soft(`含 ${trialQty} 支試用品，請確認是否合理`);
-    }
+    // 提醒：和 2026 年同組合價落差太大（超過 10%）
+    if (c.price2026 && Math.abs(c.price - c.price2026) / c.price2026 > 0.1) (c.status === 'on' ? warns : reviews).push(`組合「${title}」（${yen(c.price)}）：和 2026 年同組合價 ${yen(c.price2026)} 差 ${(((c.price - c.price2026) / c.price2026) * 100).toFixed(1)}%，請確認是否刻意`);
+    // 提醒：組合每盒平均比成員的「3盒價每盒平均」還便宜 → 可能吸走 3/5 盒的買家（不擋，只提醒主管注意）
+    const boxes = c.items.reduce((a, i) => a + i.qty, 0);
+    const avg3 = c.items.reduce((a, i) => a + (byId.get(i.id).tiers['3'] / 3) * i.qty, 0);
+    if (boxes > 0 && c.price < avg3) (c.status === 'on' ? warns : reviews).push(`組合「${title}」（${yen(c.price)}）：每盒平均 ${yen(Math.round(c.price / boxes))}，比成員的3盒價每盒平均 ${yen(Math.round(avg3 / boxes))} 還便宜（比單買省 ${(100 - (c.price / sumTrial) * 100).toFixed(1)}%），可能吸走買3盒、5盒的客人，請確認折扣是否刻意`);
+    // 「至少 1 個是該團主的主推品」的規則因團主而異，由價目表第二頁的勾選功能呈現，這裡只檢查價格
+    const nonMain = c.items.filter((i) => byId.get(i.id)?.kind === 'product' && !campaigns.get('default').main.includes(i.id)).reduce((a, i) => a + i.qty, 0);
+    if (c.items.length >= 3 && nonMain >= 2) (c.status === 'on' ? warns : reviews).push(`組合「${title}」（${yen(c.price)}）：含 ${nonMain} 支非標準主推品，請確認是否合理`);
   }
   c._official = official;
 }
