@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "Nisoro 團購賣場價格核對工具（2027）",
+  "version": "2.0.0",
+  "description": "自動比對 SHOPLINE 團購賣場價格（同時核對官方售價／劃線價＋團購價），支援同品項多規格，異常處明確標示。",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "Nisoro 價格核對",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.nisoro.com/one-page-stores/*",
+        "https://nisoro.com/one-page-stores/*",
+        "https://nisoro.cc/*"
+      ],
+      "js": [
+        "data.js",
+        "content.js"
+      ],
+      "css": [
+        "content.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "permissions": [],
+  "host_permissions": [
+    "https://jasmine682868-code.github.io/*"
+  ]
+}

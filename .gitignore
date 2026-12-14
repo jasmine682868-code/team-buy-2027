@@ -1,0 +1,5 @@
+dist/
+dist-preview/
+node_modules/
+.DS_Store
+images_original/

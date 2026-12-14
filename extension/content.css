@@ -1,0 +1,291 @@
+/* Nisoro 團購價格核對工具 — 樣式 */
+
+/* ========== 商品卡 badge & 明細 ========== */
+.product-list__product .nisoro-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  border-radius: 14px;
+  margin: 0 0 8px;
+  letter-spacing: 0.5px;
+  line-height: 1.4;
+  font-family: 'PingFang TC', 'Noto Sans TC', sans-serif;
+}
+.product-list__product .nisoro-badge--ok {
+  background: #d6f5d6;
+  color: #1d7a1d;
+  border: 1px solid #4CAF50;
+}
+.product-list__product .nisoro-badge--warn {
+  background: #fff8e0;
+  color: #946800;
+  border: 1px solid #f5b500;
+}
+.product-list__product .nisoro-badge--mismatch {
+  background: #ffe2e2;
+  color: #c62828;
+  border: 1px solid #f44336;
+  animation: nisoro-pulse 1.4s ease-in-out infinite;
+}
+.product-list__product .nisoro-badge--unknown {
+  background: #fff4d6;
+  color: #976300;
+  border: 1px solid #ffb300;
+}
+
+@keyframes nisoro-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.5); }
+  50% { box-shadow: 0 0 0 6px rgba(244, 67, 54, 0); }
+}
+
+.product-list__product .nisoro-detail {
+  font-size: 12px;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 4px;
+  text-align: left;
+  line-height: 1.5;
+  word-break: break-word;
+  font-family: 'PingFang TC', 'Noto Sans TC', sans-serif;
+}
+.product-list__product .nisoro-detail--ok {
+  display: none;
+}
+.product-list__product .nisoro-detail--warn {
+  background: #fffbeb;
+  color: #946800;
+  border: 1px dashed #f5b500;
+}
+.product-list__product .nisoro-detail--mismatch {
+  background: #fff5f5;
+  color: #b71c1c;
+  border: 1px dashed #ef5350;
+}
+.product-list__product .nisoro-detail--unknown {
+  background: #fffaf0;
+  color: #8d6e00;
+  border: 1px dashed #ffa726;
+}
+.product-list__product .nisoro-formula {
+  font-size: 11px;
+  color: #666;
+  margin-top: 3px;
+}
+.product-list__product .nisoro-detail .ns-line {
+  margin: 2px 0;
+  line-height: 1.5;
+}
+.product-list__product .nisoro-detail .ns-pass {
+  color: #1d7a1d;
+  font-weight: 600;
+}
+.product-list__product .nisoro-detail .ns-fail {
+  color: #c62828;
+  font-weight: 700;
+  background: #fff0f0;
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.product-list__product .nisoro-detail .ns-warn {
+  color: #946800;
+  font-weight: 600;
+}
+.product-list__product .nisoro-detail .ns-muted {
+  color: #888;
+  font-style: italic;
+}
+.product-list__product .nisoro-detail .ns-problem {
+  margin-top: 4px;
+  padding: 4px 8px;
+  background: #ffe2e2;
+  color: #b71c1c;
+  border-radius: 4px;
+  font-weight: 700;
+}
+.product-list__product .nisoro-detail .ns-problem.ns-warn-bg {
+  background: #fff8e0;
+  color: #946800;
+}
+
+/* 右下面板裡也用同一組顏色 */
+#nisoro-summary .ns-pass { color: #1d7a1d; font-weight: 600; }
+#nisoro-summary .ns-fail { color: #c62828; font-weight: 700; }
+#nisoro-summary .ns-warn { color: #946800; font-weight: 600; }
+#nisoro-summary .ns-muted { color: #888; }
+#nisoro-summary .ns-item-detail { line-height: 1.6; }
+
+/* 異常／微差／未對 商品卡整體強調 */
+.product-list__product.nisoro-card--warn {
+  outline: 2px dashed #f5b500;
+  outline-offset: -1px;
+  border-radius: 4px;
+}
+.product-list__product.nisoro-card--mismatch {
+  outline: 2px solid #f44336;
+  outline-offset: -1px;
+  border-radius: 4px;
+}
+.product-list__product.nisoro-card--unknown {
+  outline: 2px dashed #ffa726;
+  outline-offset: -1px;
+  border-radius: 4px;
+}
+
+/* 「只看異常」模式：把 OK 的卡片隱藏（微差仍顯示，因為要請人複核）*/
+body.nisoro-only-bad .product-list__product.nisoro-card--ok {
+  display: none !important;
+}
+
+/* ========== 右下角總覽面板 ========== */
+#nisoro-summary {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  width: 360px;
+  max-height: calc(100vh - 32px);
+  background: #fff;
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.15);
+  font-family: 'PingFang TC', 'Noto Sans TC', sans-serif;
+  z-index: 999999;
+  font-size: 13px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#nisoro-summary.is-min .ns-body {
+  display: none;
+}
+#nisoro-summary.is-min {
+  width: 220px;
+}
+#nisoro-summary .ns-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 12px;
+  background: #84b71c;
+  color: #fff;
+  font-weight: 700;
+  cursor: default;
+}
+#nisoro-summary .ns-title {
+  font-size: 14px;
+}
+#nisoro-summary .ns-min {
+  background: rgba(255,255,255,0.2);
+  border: 0;
+  color: #fff;
+  width: 24px;
+  height: 22px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 14px;
+  line-height: 1;
+}
+#nisoro-summary .ns-min:hover { background: rgba(255,255,255,0.35); }
+#nisoro-summary .ns-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+#nisoro-summary .ns-stats {
+  padding: 10px 12px;
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #f0f0f0;
+}
+#nisoro-summary .ns-stat {
+  padding: 4px 9px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+#nisoro-summary .ns-stat-total { background: #f0f0f0; color: #444; }
+#nisoro-summary .ns-stat-ok { background: #d6f5d6; color: #1d7a1d; }
+#nisoro-summary .ns-stat-warn { background: #fff8e0; color: #946800; }
+#nisoro-summary .ns-stat-mismatch { background: #ffe2e2; color: #c62828; }
+#nisoro-summary .ns-stat-unknown { background: #fff4d6; color: #976300; }
+
+#nisoro-summary .ns-list {
+  overflow-y: auto;
+  padding: 10px 12px;
+  flex: 1;
+  max-height: 50vh;
+}
+#nisoro-summary .ns-empty {
+  padding: 30px 10px;
+  text-align: center;
+  color: #1d7a1d;
+  font-weight: 600;
+}
+#nisoro-summary .ns-item {
+  padding: 8px 10px;
+  border-radius: 6px;
+  margin-bottom: 8px;
+  border-left: 3px solid #ccc;
+  background: #fafafa;
+}
+#nisoro-summary .ns-item--warn {
+  border-left-color: #f5b500;
+  background: #fffbeb;
+}
+#nisoro-summary .ns-item--mismatch {
+  border-left-color: #f44336;
+  background: #fff5f5;
+}
+#nisoro-summary .ns-item--unknown {
+  border-left-color: #ffa726;
+  background: #fffaf0;
+}
+#nisoro-summary .ns-item-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  color: #333;
+  line-height: 1.4;
+  margin-bottom: 2px;
+}
+#nisoro-summary .ns-item-detail {
+  font-size: 12px;
+  color: #555;
+}
+#nisoro-summary .ns-item-formula {
+  font-size: 11px;
+  color: #888;
+  margin-top: 2px;
+}
+#nisoro-summary .ns-actions {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+  border-top: 1px solid #f0f0f0;
+  flex-wrap: wrap;
+}
+#nisoro-summary .ns-actions button {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 8px;
+  font-size: 12px;
+  border: 1px solid #84b71c;
+  border-radius: 4px;
+  background: #fff;
+  color: #5a8214;
+  cursor: pointer;
+  font-family: inherit;
+}
+#nisoro-summary .ns-actions button:hover {
+  background: #84b71c;
+  color: #fff;
+}
+#nisoro-summary .ns-tip {
+  padding: 8px 12px;
+  font-size: 11px;
+  color: #888;
+  border-top: 1px solid #f0f0f0;
+  background: #fafafa;
+  line-height: 1.5;
+}
