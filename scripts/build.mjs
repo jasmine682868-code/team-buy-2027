@@ -31,6 +31,23 @@ const tiersOf = (p) => ['1', '3', '5'].map((q) => ({ qty: Number(q), price: p.ti
 if (existsSync('images')) {}
 const bannerFile = ['jpg', 'jpeg', 'png', 'webp'].map((e) => `images/banner.${e}`).find((f) => existsSync(f));
 if (bannerFile) cpSync(bannerFile, `${OUT}/${bannerFile}`);
+
+// 規劃頁：A+B 組合定價進度、舊 C+D 組合、比3盒均價便宜的組合（每次建置自動重算）
+const mainIds = db.campaigns.find((c) => c.id === 'default').main;
+const liveProds = db.products.filter((p) => p.status === 'on');
+const pair2 = new Map();
+for (const c of db.combos) { const ids = [...new Set(c.items.map((i) => i.id))]; if (ids.length === 2 && c.items.every((i) => i.qty === 1)) pair2.set([...ids].sort().join('|'), c); }
+const planPairs = [];
+mainIds.forEach((m, mi) => liveProds.forEach((o) => {
+  if (o.id === m || (mainIds.includes(o.id) && mainIds.indexOf(o.id) < mi)) return;
+  const c = pair2.get([m, o.id].sort().join('|'));
+  planPairs.push({ a: byId.get(m).short, b: o.short, st: c ? c.status : 'none', price: c ? c.price : 0, price2026: c ? (c.price2026 || 0) : 0 });
+}));
+const planCD = db.combos.filter((c) => c.status === 'on' && !c.items.some((i) => mainIds.includes(i.id))).map((c) => ({ t: c.items.map((i) => byId.get(i.id).short).join('＋'), price: c.price }));
+const planCheap = db.combos.filter((c) => ['on', 'review'].includes(c.status) && c.items.every((i) => byId.get(i.id)?.tiers && byId.get(i.id).status === 'on' && i.qty === 1) && new Set(c.items.map((i) => i.id)).size === 2).map((c) => {
+  const avg3 = c.items.reduce((a, i) => a + byId.get(i.id).tiers['3'] / 3, 0);
+  return { t: c.items.map((i) => byId.get(i.id).short).join('＋'), price: c.price, avg3: Math.round(avg3), st: c.status };
+}).filter((x) => x.price < x.avg3);
 const campaignOf = (c) => c.campaigns || (c.campaign ? [c.campaign] : []);
 for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
   const prefix = camp.slug ? '../' : '';
@@ -53,7 +70,7 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
     price: c.price,
   }));
   const pageSamples = db.samples.filter((s) => s.status === 'on').map((s) => ({ name: s.name, spec: s.spec, official: s.official }));
-  const dataJs = `const products=${JSON.stringify(pageProducts)};const combos=${JSON.stringify(pageCombos)};const frozen=[];const oats={"flavors":[],"packages":[]};const gifts=${JSON.stringify(db.gifts)};const notices=${JSON.stringify(db.notices || [])};const samples=${JSON.stringify(pageSamples)};`;
+  const dataJs = `const products=${JSON.stringify(pageProducts)};const combos=${JSON.stringify(pageCombos)};const frozen=[];const oats={"flavors":[],"packages":[]};const gifts=${JSON.stringify(db.gifts)};const notices=${JSON.stringify(db.notices || [])};const plan=${JSON.stringify(db.plan || {})};const planPairs=${JSON.stringify(planPairs)};const planCD=${JSON.stringify(planCD)};const planCheap=${JSON.stringify(planCheap)};const samples=${JSON.stringify(pageSamples)};`;
   const updated = now + ' 更新';
   const draft = previewAll ? '<div class="draft-banner">⚠ 預覽模式：「組合包」包含尚未確認的 2026 匯入組合，僅供看排版，不是正式價目。</div>' : '';
   let bannerUrl = '';
