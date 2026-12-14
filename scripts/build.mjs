@@ -43,7 +43,11 @@ mainIds.forEach((m, mi) => liveProds.forEach((o) => {
   const c = pair2.get([m, o.id].sort().join('|'));
   planPairs.push({ a: byId.get(m).short, b: o.short, st: c ? c.status : 'none', price: c ? c.price : 0, price2026: c ? (c.price2026 || 0) : 0 });
 }));
-const planCD = db.combos.filter((c) => c.status === 'on' && !c.items.some((i) => mainIds.includes(i.id))).map((c) => ({ t: c.items.map((i) => byId.get(i.id).short).join('＋'), price: c.price }));
+const planCD = db.combos.filter((c) => c.status === 'on' && !c.items.some((i) => mainIds.includes(i.id))).filter((c) => c.items.every((i) => byId.get(i.id)?.tiers && i.qty === 1) && c.items.length === 2).map((c) => {
+  const a3 = c.items.reduce((s, i) => s + byId.get(i.id).tiers['3'] / 3, 0);
+  const f = Math.ceil(a3 / 10 - 1e-9) * 10;
+  return { t: c.items.map((i) => byId.get(i.id).short).join('＋'), price: c.price, formula: f, avg3: Math.round(a3), st: c.price < a3 ? 'low' : c.price <= f ? 'ok' : 'high' };
+});
 const planCheap = db.combos.filter((c) => ['on', 'review'].includes(c.status) && c.items.every((i) => byId.get(i.id)?.tiers && byId.get(i.id).status === 'on' && i.qty === 1) && new Set(c.items.map((i) => i.id)).size === 2).map((c) => {
   const avg3 = c.items.reduce((a, i) => a + byId.get(i.id).tiers['3'] / 3, 0);
   return { t: c.items.map((i) => byId.get(i.id).short).join('＋'), price: c.price, avg3: Math.round(avg3), st: c.status };
@@ -63,7 +67,7 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
     ...(!camp.main.includes(p.id) ? { special: { names: ['若為團主主推'], tiers: tiersOf(p) } } : {}),
   }));
   const pageCombos = shownCombos.map((c) => ({
-    remark: [c.status === 'on' ? '' : c.status === 'special' ? '⚠ 特殊情況才使用（預覽用，不公開）' : '⚠ 待確認（預覽用，尚未正式公開）', c.remark && c.status !== 'on' ? c.remark : '', c.price2026 && c.price2026 !== c.price ? `2026 年同組合價 $${c.price2026.toLocaleString()}（今年 $${c.price.toLocaleString()}，${c.price > c.price2026 ? '調高' : '調低'} ${Math.abs(((c.price - c.price2026) / c.price2026) * 100).toFixed(1)}%）${c.gift2026 ? `；2026 年組合有加贈 ${c.gift2026}，2027 不送` : ''}` : ''].filter(Boolean).join('\n'),
+    remark: [c.status === 'on' ? '' : c.status === 'special' ? '⚠ 特殊情況才使用（預覽用，不公開）' : '⚠ 待確認（預覽用，尚未正式公開）', c.remark && c.status !== 'on' ? c.remark : '', c.price2026 && c.price2026 !== c.price ? `2026：$${c.price2026.toLocaleString()}（2027${c.price < c.price2026 ? '便宜' : '貴'} $${Math.abs(c.price2026 - c.price).toLocaleString()}）${c.gift2026 ? `；2026 年組合有加贈 ${c.gift2026}，2027 不送` : ''}` : ''].filter(Boolean).join('\n'),
     p26: c.price2026 && c.price2026 !== c.price ? c.price2026 : 0, g26: c.gift2026 || '', comboGift: '', comboGiftValue: 0, img: '', isOffShelf: false, onOfficial: false,
     name: c.name || c.items.map((i) => `${byId.get(i.id).short}${i.qty > 1 ? '×' + i.qty : ''}`).join('+'),
     items: c.items.map((i) => ({ productName: fullName(i.id), productSpec: byId.get(i.id).spec, qty: i.qty })),

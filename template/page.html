@@ -99,7 +99,7 @@ function comboOrig(c){return c.items.reduce((s,it)=>{const p=products.find(p=>p.
 function imgTag(u,label){u=normalizeImgUrl(u);if(!u)return label?'<div class="product-img-placeholder" style="font-size:12px;text-align:center;padding:4px;line-height:1.2">'+label+'</div>':'';return '<img src="'+u+'" class="product-img" onerror="this.replaceWith(Object.assign(document.createElement(\'div\'),{className:\'product-img-placeholder\',textContent:\'📦\'}))">';}
 function shortName(n){return String(n).replace(/寡糖消化酵素飲|益生菌|膠囊|透明質酸鈉果凍\+?|膠原飲|超臨界魚油|1000\+ /g,'').trim()||n;}
 function comboPic(c){var h='<div class="combo-pics">';c.items.forEach(function(it,i){var p=products.find(function(p){return p.name===it.productName&&p.spec===it.productSpec;});var sn=it.productName;h+=(i?'<span class="combo-plus">+</span>':'')+'<div class="combo-pic">'+imgTag(p&&p.img,shortName(sn))+(it.qty>1?'<span class="qty">×'+it.qty+'</span>':'')+'<span class="pn">'+sn+'</span></div>';});return h+'</div>';}
-function refBlock(){var h='';if(typeof notices!=='undefined'&&notices.length){h+='<div class="ref-block"><h3>📌 購買須知</h3><ul style="margin:0;padding-left:20px;line-height:1.9">'+notices.map(function(n){return '<li>'+n.text+(n.pending?' <span style="background:#fff4e5;color:#8a5a00;border:1px solid #f0c27a;border-radius:10px;padding:0 8px;font-size:12px">待確認</span>':'')+'</li>';}).join('')+'</ul></div>';}if(typeof gifts!=='undefined'&&gifts.length){h+='<div class="ref-block"><h3>🎁 滿額贈</h3><table><tbody>'+gifts.map(function(g){return '<tr><td>滿 $'+g.threshold.toLocaleString()+'</td><td>'+g.gift+(g.detail?'<div style="font-size:13px;color:var(--muted);margin-top:2px">'+g.detail+'</div>':'')+'</td></tr>';}).join('')+'</tbody></table></div>';}if(typeof samples!=='undefined'&&samples.length){var gr=[],gm={};samples.forEach(function(s){if(!gm[s.name]){gm[s.name]={name:s.name,list:[]};gr.push(gm[s.name]);}gm[s.name].list.push(s);});h+='<div class="ref-block"><h3>體驗包（僅供參考，不販售；用於滿額贈）</h3><table><thead><tr><th>品項</th><th>規格與價值（官網售價）</th></tr></thead><tbody>'+gr.map(function(g){return '<tr><td style="font-weight:600">'+g.name+'</td><td>'+g.list.map(function(s){return '<div>'+s.spec+'　<b>價值 $'+s.official.toLocaleString()+'</b></div>';}).join('')+'</td></tr>';}).join('')+'</tbody></table></div>';}return h;}
+function refBlock(){var h='';if(typeof notices!=='undefined'&&notices.length){h+='<div class="ref-block"><h3>📌 購買須知</h3><ul style="margin:0;padding-left:20px;line-height:1.9">'+notices.map(function(n){return '<li'+(n.hl?' style="list-style:none;margin-left:-20px"':'')+'>'+(n.hl?'<span style="background:#fff4cc;border-left:4px solid #f0a500;padding:3px 10px;font-weight:700;border-radius:4px;display:inline-block">':'')+n.text+(n.hl?'</span>':'')+(n.pending?' <span style="background:#fff4e5;color:#8a5a00;border:1px solid #f0c27a;border-radius:10px;padding:0 8px;font-size:12px">待確認</span>':'')+'</li>';}).join('')+'</ul></div>';}if(typeof gifts!=='undefined'&&gifts.length){h+='<div class="ref-block"><h3>🎁 滿額贈</h3><table><tbody>'+gifts.map(function(g){return '<tr><td>滿 $'+g.threshold.toLocaleString()+'</td><td>'+g.gift+(g.detail?'<div style="font-size:13px;color:var(--muted);margin-top:2px">'+g.detail+'</div>':'')+'</td></tr>';}).join('')+'</tbody></table></div>';}if(typeof samples!=='undefined'&&samples.length){var gr=[],gm={};samples.forEach(function(s){if(!gm[s.name]){gm[s.name]={name:s.name,list:[]};gr.push(gm[s.name]);}gm[s.name].list.push(s);});h+='<div class="ref-block"><h3>體驗包（僅供參考，不販售；用於滿額贈）</h3><table><thead><tr><th>品項</th><th>規格與價值（官網售價）</th></tr></thead><tbody>'+gr.map(function(g){return '<tr><td style="font-weight:600">'+g.name+'</td><td>'+g.list.map(function(s){return '<div>'+s.spec+'　<b>價值 $'+s.official.toLocaleString()+'</b></div>';}).join('')+'</td></tr>';}).join('')+'</tbody></table></div>';}return h;}
 function toggleRemark(id){const b=document.getElementById(id);if(b)b.classList.toggle('open');}
 function getSpicyIcon(level){if(level===1)return '<span class="icon-spicy">🌶️</span>';if(level===2)return '<span class="icon-spicy">🌶️🌶️</span>';return '';}
 function getAlcoholIcon(has){return has?'<span class="icon-alcohol">🍷</span>':'';}
@@ -141,23 +141,33 @@ function tierBoxes(p,tiers){
 function renderN(){
   var P=(typeof plan!=='undefined'&&plan)||{};var h='';
   var pill=function(s){var c=s==='待處理'?'background:#fdecea;color:#b3261e;border-color:#f3b8b3':s==='待確認'?'background:#fff4e5;color:#8a5a00;border-color:#f0c27a':s==='已完成'?'background:#eef6e6;color:#2d5a14;border-color:#b9d9a0':'background:#eee;color:#666;border-color:#ccc';return '<span style="'+c+';border:1px solid;border-radius:10px;padding:0 8px;font-size:12px;white-space:nowrap">'+s+'</span>';};
-  (P.sections||[]).forEach(function(s,i){h+='<div class="ref-block"'+(i===0?' style="margin-top:0"':'')+'><h3>'+s.title+'</h3><ol style="margin:0;padding-left:22px;line-height:1.9">'+s.items.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol></div>';});
-  h+='<div class="ref-block"><h3>📝 待處理事項</h3><table><thead><tr><th>事項</th><th>負責</th><th>狀態</th></tr></thead><tbody>'+(P.todos||[]).map(function(x){return '<tr><td>'+x.text+'</td><td style="white-space:nowrap">'+x.who+'</td><td>'+pill(x.status)+'</td></tr>';}).join('')+'</tbody></table></div>';
+  var HL='background:#fff4cc;border-left:4px solid #f0a500;padding:3px 10px;font-weight:700;border-radius:4px';
+  var li=function(x){return typeof x==='string'?'<li>'+x+'</li>':'<li style="list-style:none;margin-left:-22px;margin-top:4px;margin-bottom:4px"><div style="'+HL+'">'+x.t+'</div></li>';};
   var pp=(typeof planPairs!=='undefined')?planPairs:[];
   var cnt={on:0,review:0,none:0};pp.forEach(function(x){cnt[x.st==='on'?'on':(x.st==='none'?'none':'review')]++;});
-  h+='<div class="ref-block"><h3>🧮 A+B 組合定價進度（共 '+pp.length+' 組）</h3><p class="ref-note" style="margin:0 0 8px">已有價格 <b>'+cnt.on+'</b> 組　／　待凱元重算（有舊價）<b>'+cnt.review+'</b> 組　／　尚未定價 <b>'+cnt.none+'</b> 組。此表每次更新價目表會自動重算。</p>';
-  var groups={};pp.forEach(function(x){(groups[x.a]=groups[x.a]||[]).push(x);});
-  Object.keys(groups).forEach(function(a){
-    h+='<div style="margin:10px 0 4px;font-weight:700">'+a+' ＋</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+groups[a].map(function(x){
-      var s=x.st==='on'?'background:#eef6e6;border-color:#b9d9a0;color:#2d5a14':(x.st==='none'?'background:#f4f4f4;border-color:#ddd;color:#777':'background:#fff4e5;border-color:#f0c27a;color:#8a5a00');
-      var lab=x.st==='on'?'$'+x.price.toLocaleString():(x.st==='none'?'未定價':'待重算（舊價 $'+(x.price2026||x.price).toLocaleString()+'）');
-      return '<span style="'+s+';border:1px solid;border-radius:8px;padding:3px 9px;font-size:13px">'+x.b+'　<b>'+lab+'</b></span>';}).join('')+'</div>';
+  (P.sections||[]).forEach(function(s){
+    var body='';
+    if(s.items&&s.items.length)body+='<ol style="margin:8px 0 0;padding-left:22px;line-height:1.9">'+s.items.map(li).join('')+'</ol>';
+    if(s.cd){
+      var cd=(typeof planCD!=='undefined')?planCD:[];
+      var lab={low:'<span style="color:#b3261e;font-weight:700">❌ 比 3 盒均價便宜，需重算</span>',ok:'✅ 符合',high:null};
+      body+='<div style="margin:12px 0 4px;font-weight:700">舊有 C+D 組合（兩個都不是主推品，已上架 '+cd.length+' 組）對照公式</div>'+(cd.length?'<table><thead><tr><th>組合</th><th>目前價</th><th>公式價</th><th>判斷</th></tr></thead><tbody>'+cd.map(function(x){var j=x.st==='high'?'高於公式價 $'+(x.price-x.formula).toLocaleString()+'（可保留，或調到公式價）':lab[x.st];return '<tr><td>'+x.t+'</td><td>$'+x.price.toLocaleString()+'</td><td>$'+x.formula.toLocaleString()+'</td><td>'+j+'</td></tr>';}).join('')+'</tbody></table>':'<p class="ref-note">目前沒有。</p>');
+    }
+    if(s.todo){
+      body+='<table style="margin-top:8px"><thead><tr><th>事項</th><th>負責</th><th>狀態</th></tr></thead><tbody>'+(P.todos||[]).map(function(x){return '<tr><td>'+x.text+'</td><td style="white-space:nowrap">'+x.who+'</td><td>'+pill(x.status)+'</td></tr>';}).join('')+'</tbody></table>';
+    }
+    if(s.ab){
+      body+='<p class="ref-note" style="margin:8px 0">已有價格 <b>'+cnt.on+'</b> 組／待重算 <b>'+cnt.review+'</b> 組／尚未定價 <b>'+cnt.none+'</b> 組（共 '+pp.length+' 組：鳳梨、極光、X糖 各配所有品項）。每次更新價目表會自動重算。</p>';
+      var groups={};pp.forEach(function(x){(groups[x.a]=groups[x.a]||[]).push(x);});
+      Object.keys(groups).forEach(function(a){
+        body+='<div style="margin:10px 0 4px;font-weight:700">'+a+' ＋</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+groups[a].map(function(x){
+          var st=x.st==='on'?'background:#eef6e6;border-color:#b9d9a0;color:#2d5a14':(x.st==='none'?'background:#f4f4f4;border-color:#ddd;color:#777':'background:#fff4e5;border-color:#f0c27a;color:#8a5a00');
+          var lb=x.st==='on'?'$'+x.price.toLocaleString():(x.st==='none'?'未定價':'待重算');
+          return '<span style="'+st+';border:1px solid;border-radius:8px;padding:3px 9px;font-size:13px">'+x.b+'　<b>'+lb+'</b></span>';}).join('')+'</div>';
+      });
+    }
+    h+='<div class="ref-block" style="margin-top:'+(h?'16px':'0')+'"><details'+(s.open?' open':'')+'><summary style="cursor:pointer;font-size:16px;font-weight:700">'+s.title+'</summary>'+body+'</details></div>';
   });
-  h+='</div>';
-  var cd=(typeof planCD!=='undefined')?planCD:[];
-  h+='<div class="ref-block"><h3>🔁 舊有 C+D 組合（兩個都不是主推品，已上架 '+cd.length+' 組，待重新確認）</h3>'+(cd.length?'<table><tbody>'+cd.map(function(x){return '<tr><td>'+x.t+'</td><td>$'+x.price.toLocaleString()+'</td></tr>';}).join('')+'</tbody></table>':'<p class="ref-note">目前沒有。</p>')+'</div>';
-  var ch=(typeof planCheap!=='undefined')?planCheap:[];
-  h+='<div class="ref-block"><h3>⚠ 比「兩項各買 3 盒的每盒均價」便宜的組合（'+ch.length+' 組，需確認）</h3>'+(ch.length?'<table><thead><tr><th>組合</th><th>組合價</th><th>兩項3盒均價加總</th><th>狀態</th></tr></thead><tbody>'+ch.map(function(x){return '<tr><td>'+x.t+'</td><td>$'+x.price.toLocaleString()+'</td><td>$'+x.avg3.toLocaleString()+'</td><td>'+(x.st==='on'?'已上架':'待確認')+'</td></tr>';}).join('')+'</tbody></table>':'<p class="ref-note">目前沒有。</p>')+'</div>';
   document.getElementById('vn').innerHTML=h;
 }
 function renderP(){
@@ -229,14 +239,14 @@ function mxHtml(){
       var c=mxFind(m.p,r.p),k=mxKey(m.i,r.i);
       if(!c){h+='<td class="mx-empty">未定價</td>';return;}
       var pk=mxPick.indexOf(k)>=0,og=mxOrig(c);
-      h+='<td'+(pk?' class="mx-on"':'')+'><div class="mx-price">$'+c.price.toLocaleString()+'</div>'+(og?'<div class="mx-sgl">單買團購價 $'+mxSingles(c).sum.toLocaleString()+'</div><div class="mx-orig">原價 $'+og.toLocaleString()+'</div><div class="mx-zhe">'+mxZhe(c)+'・省 $'+(og-c.price).toLocaleString()+'</div>':'')+(c.p26?'<div class="mx-p26">2026：$'+c.p26.toLocaleString()+(c.g26?'（含贈'+c.g26+'，今年不送）':'')+'</div>':'')+(c.remark&&/待確認/.test(c.remark)?'<div class="mx-pend">待確認</div>':'')+'<label class="mx-pick"><input type="checkbox" '+(pk?'checked':'')+((!pk&&mxPick.length>=4)?' disabled':'')+' onchange="togglePick(\''+k+'\')"> 選</label></td>';
+      h+='<td'+(pk?' class="mx-on"':'')+'><div class="mx-price">$'+c.price.toLocaleString()+'</div>'+(og?'<div class="mx-sgl">單買團購價 $'+mxSingles(c).sum.toLocaleString()+'</div><div class="mx-orig">原價 $'+og.toLocaleString()+'</div><div class="mx-zhe">'+mxZhe(c)+'・省 $'+(og-c.price).toLocaleString()+'</div>':'')+(c.p26?'<button class="remark-btn" onclick="toggleRemark(\'mx'+k+'\')">2026 價 ▾</button><div class="remark-box" id="mx'+k+'" style="text-align:left">2026：$'+c.p26.toLocaleString()+'（2027'+(c.price<c.p26?'便宜 $'+(c.p26-c.price).toLocaleString():'貴 $'+(c.price-c.p26).toLocaleString())+'）'+(c.g26?'<br>2026 組合有加贈 '+c.g26+'，2027 不送':'')+'</div>':'')+(c.remark&&/待確認/.test(c.remark)?'<div class="mx-pend">待確認</div>':'')+'<label class="mx-pick"><input type="checkbox" '+(pk?'checked':'')+((!pk&&mxPick.length>=4)?' disabled':'')+' onchange="togglePick(\''+k+'\')"> 選</label></td>';
     });
     h+='</tr>';
   });
   return h+'</tbody></table></div>';
 }
 function mxRefresh(){var e=document.getElementById('mxArea');if(e)e.innerHTML=mxHtml();}
-function comboMatrix(){return '<div class="mx-wrap"><h3 class="mx-title">組合價一覽　依團主主推品查詢</h3><div id="mxArea">'+mxHtml()+'</div><h3 class="mx-title" style="margin-top:28px">全部組合明細（含方案比較）</h3></div>';}
+function comboMatrix(){return '<div style="background:#fff4cc;border-left:4px solid #f0a500;border-radius:6px;padding:10px 14px;margin:0 0 14px;font-weight:700;line-height:1.7">🛒 2027 不限購：「單盒體驗價」的試用品、A+B 組合，都不限購。<div style="font-weight:400;font-size:13px">這也是組合價調整的原因：組合價對齊兩項各買 3 盒的每盒均價（進位到 10 元），不會比 3／5 盒便宜，所以組合可以不限購。</div></div><div class="mx-wrap"><h3 class="mx-title">組合價一覽　依團主主推品查詢</h3><div id="mxArea">'+mxHtml()+'</div><h3 class="mx-title" style="margin-top:28px">全部組合明細（含方案比較）</h3></div>';}
 function renderC(){
   let allCP = new Set(); combos.forEach(c=> { if(!c.isOffShelf) c.items.forEach(it=>allCP.add(it.productName)); });
   let fh = '<div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;align-items:center"><span style="font-size:12px;font-weight:700;color:var(--muted)">🔍 包含特定單品：</span>';
