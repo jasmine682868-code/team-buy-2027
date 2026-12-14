@@ -43,6 +43,16 @@ mainIds.forEach((m, mi) => liveProds.forEach((o) => {
   const c = pair2.get([m, o.id].sort().join('|'));
   planPairs.push({ a: byId.get(m).short, b: o.short, st: c ? c.status : 'none', price: c ? c.price : 0, price2026: c ? (c.price2026 || 0) : 0 });
 }));
+
+// 官網「熱銷組合專區」組合價對照
+const siteList = (db.siteCombos?.list || []);
+const siteKey = (ids) => [...ids].sort().join('|');
+const siteMap = new Map(siteList.map((s) => [siteKey(s.ids), s]));
+const planSite = siteList.map((s) => {
+  const c = pair2.get(siteKey(s.ids));
+  const names = s.ids.map((id) => byId.get(id).short).join('＋');
+  return { t: names, siteName: s.name, site: s.price, orig: s.orig, mine: c && c.status === 'on' ? c.price : 0 };
+});
 const planCD = db.combos.filter((c) => c.status === 'on' && !c.items.some((i) => mainIds.includes(i.id))).filter((c) => c.items.every((i) => byId.get(i.id)?.tiers && i.qty === 1) && c.items.length === 2).map((c) => {
   const a3 = c.items.reduce((s, i) => s + byId.get(i.id).tiers['3'] / 3, 0);
   const f = Math.ceil(a3 / 10 - 1e-9) * 10;
@@ -68,13 +78,14 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
   }));
   const pageCombos = shownCombos.map((c) => ({
     remark: [c.status === 'on' ? '' : c.status === 'special' ? '⚠ 特殊情況才使用（預覽用，不公開）' : '⚠ 待確認（預覽用，尚未正式公開）', c.remark && c.status !== 'on' ? c.remark : '', c.price2026 && c.price2026 !== c.price ? `2026：$${c.price2026.toLocaleString()}（2027${c.price < c.price2026 ? '便宜' : '貴'} $${Math.abs(c.price2026 - c.price).toLocaleString()}）${c.gift2026 ? `；2026 年組合有加贈 ${c.gift2026}，2027 不送` : ''}` : ''].filter(Boolean).join('\n'),
+    site: (() => { const ids = [...new Set(c.items.map((i) => i.id))]; const s = ids.length === 2 && c.items.every((i) => i.qty === 1) ? siteMap.get(siteKey(ids)) : null; return s ? s.price : 0; })(), siteName: (() => { const ids = [...new Set(c.items.map((i) => i.id))]; const s = ids.length === 2 ? siteMap.get(siteKey(ids)) : null; return s ? s.name : ''; })(),
     p26: c.price2026 && c.price2026 !== c.price ? c.price2026 : 0, g26: c.gift2026 || '', comboGift: '', comboGiftValue: 0, img: '', isOffShelf: false, onOfficial: false,
     name: c.name || c.items.map((i) => `${byId.get(i.id).short}${i.qty > 1 ? '×' + i.qty : ''}`).join('+'),
     items: c.items.map((i) => ({ productName: fullName(i.id), productSpec: byId.get(i.id).spec, qty: i.qty })),
     price: c.price,
   }));
   const pageSamples = db.samples.filter((s) => s.status === 'on').map((s) => ({ name: byId.get(s.of)?.name || s.name, spec: s.spec, days: s.days || '', official: s.official }));
-  const dataJs = `const products=${JSON.stringify(pageProducts)};const combos=${JSON.stringify(pageCombos)};const frozen=[];const oats={"flavors":[],"packages":[]};const gifts=${JSON.stringify(db.gifts)};const notices=${JSON.stringify(db.notices || [])};const plan=${JSON.stringify(db.plan || {})};const planPairs=${JSON.stringify(planPairs)};const planCD=${JSON.stringify(planCD)};const planCheap=${JSON.stringify(planCheap)};const samples=${JSON.stringify(pageSamples)};`;
+  const dataJs = `const products=${JSON.stringify(pageProducts)};const combos=${JSON.stringify(pageCombos)};const frozen=[];const oats={"flavors":[],"packages":[]};const gifts=${JSON.stringify(db.gifts)};const notices=${JSON.stringify(db.notices || [])};const plan=${JSON.stringify(db.plan || {})};const planPairs=${JSON.stringify(planPairs)};const planCD=${JSON.stringify(planCD)};const planCheap=${JSON.stringify(planCheap)};const planSite=${JSON.stringify(planSite)};const siteChecked=${JSON.stringify(db.siteCombos?.checked || '')};const samples=${JSON.stringify(pageSamples)};`;
   const updated = now + ' 更新';
   const draft = previewAll ? '<div class="draft-banner">⚠ 預覽模式：「組合包」包含尚未確認的 2026 匯入組合，僅供看排版，不是正式價目。</div>' : '';
   let bannerUrl = '';

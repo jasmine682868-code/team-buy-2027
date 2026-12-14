@@ -85,6 +85,13 @@ for (const c of db.combos) {
   c._official = official;
 }
 
+// 3b. 官網組合價比團購組合價便宜（或一樣）→ 提醒
+for (const s of db.siteCombos?.list || []) {
+  const ids = [...s.ids].sort().join('|');
+  const c = db.combos.find((x) => x.status === 'on' && x.items.length === 2 && x.items.every((i) => i.qty === 1) && x.items.map((i) => i.id).sort().join('|') === ids);
+  if (c && s.price <= c.price) warns.push(`組合「${s.ids.map(label).join('＋')}」：官網「${s.name}」${yen(s.price)} ≤ 團購組合價 ${yen(c.price)}，官網比團購便宜（${db.siteCombos.checked} 查）`);
+}
+
 // 4. 贈品門檻要遞增
 const th = db.gifts.map((g) => g.threshold);
 for (let i = 1; i < th.length; i++) if (th[i] <= th[i - 1]) errors.push(`贈品門檻必須遞增：${th[i - 1]} → ${th[i]}`);
