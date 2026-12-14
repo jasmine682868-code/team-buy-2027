@@ -72,9 +72,7 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
     launch: p.launch || '',
     tag: camp.main.includes(p.id) ? '主推' : '',
     // 主推品顯示 1/3/5 盒；其他品項只顯示單盒價（熱銷商品單入體驗專區）
-    tiers: camp.main.includes(p.id) ? tiersOf(p) : tiersOf(p).slice(0, 1),
-    // 若某團主把它當主推，顯示 3/5 盒價（摺疊）
-    ...(!camp.main.includes(p.id) ? { special: { names: ['若為團主主推'], tiers: tiersOf(p) } } : {}),
+    tiers: camp.main.includes(p.id) ? tiersOf(p) : tiersOf(p).map((t) => ({ ...t, label: t.qty === 1 ? '單盒體驗價' : '團主主推才有' })),
   }));
   const pageCombos = shownCombos.map((c) => ({
     remark: [c.status === 'on' ? '' : c.status === 'special' ? '⚠ 特殊情況才使用（預覽用，不公開）' : '⚠ 待確認（預覽用，尚未正式公開）', c.remark && c.status !== 'on' ? c.remark : '', c.price2026 && c.price2026 !== c.price ? `2026：$${c.price2026.toLocaleString()}（2027${c.price < c.price2026 ? '便宜' : '貴'} $${Math.abs(c.price2026 - c.price).toLocaleString()}）${c.gift2026 ? `；2026 年組合有加贈 ${c.gift2026}，2027 不送` : ''}` : ''].filter(Boolean).join('\n'),
