@@ -56,7 +56,7 @@ const planSite = siteList.map((s) => {
 
 // 滿額贈位階表：名稱與價值一律從商品／體驗包資料帶入（不另打數字）
 const glv = db.giftLevels || { levels: [], others: [] };
-const planGiftLv = { levels: glv.levels.map((lv) => ({ label: lv.label, hint: lv.hint, items: lv.refs.map((r) => {
+const planGiftLv = { hist: db.giftHistory || [], levels: glv.levels.map((lv) => ({ threshold: lv.threshold, label: lv.label, hint: lv.hint, items: lv.refs.map((r) => {
   if (r.startsWith('p:')) { const p = byId.get(r.slice(2)); if (!p) throw new Error('滿額贈位階表找不到商品 ' + r); return { name: p.name, spec: '正裝 ' + p.spec, value: p.official }; }
   const s = db.samples.find((x) => x.id === r); if (!s) throw new Error('滿額贈位階表找不到體驗包 ' + r);
   return { name: byId.get(s.of)?.name || s.name, spec: (s.spec.startsWith('40') ? '補充包 ' : '') + s.spec, value: s.official };
