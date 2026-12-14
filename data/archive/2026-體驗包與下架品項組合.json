@@ -1,0 +1,142 @@
+{
+ "說明": "2027 不賣體驗包、黃金舒復已下架，這些舊組合移出價目表，需要時可從這裡恢復",
+ "combos": [
+  {
+   "id": "combo-08",
+   "name": "",
+   "items": [
+    {
+     "id": "fishoil-epa",
+     "qty": 1
+    },
+    {
+     "id": "gold",
+     "qty": 1
+    }
+   ],
+   "price": 2666,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "含已下架黃金舒復",
+   "price2026": 2666
+  },
+  {
+   "id": "combo-12",
+   "name": "",
+   "items": [
+    {
+     "id": "aurora-7",
+     "qty": 2
+    }
+   ],
+   "price": 1399,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "體驗包",
+   "price2026": 1399
+  },
+  {
+   "id": "combo-14",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 2
+    }
+   ],
+   "price": 1399,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "體驗包",
+   "price2026": 1399
+  },
+  {
+   "id": "combo-15",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 1
+    },
+    {
+     "id": "xtang-7",
+     "qty": 1
+    },
+    {
+     "id": "qingshuo-7",
+     "qty": 1
+    }
+   ],
+   "price": 1299,
+   "status": "special",
+   "note": "2026匯入，待確認",
+   "remark": "特殊情況才使用（2027 只賣 A+B，三件以上組合價格留存、不公開）；體驗包",
+   "price2026": 1299
+  },
+  {
+   "id": "combo-16",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 1
+    },
+    {
+     "id": "xtang-7",
+     "qty": 1
+    },
+    {
+     "id": "okra-14",
+     "qty": 1
+    }
+   ],
+   "price": 1299,
+   "status": "special",
+   "note": "2026匯入，待確認",
+   "remark": "特殊情況才使用（2027 只賣 A+B，三件以上組合價格留存、不公開）；體驗包",
+   "price2026": 1299
+  },
+  {
+   "id": "combo-20",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 1
+    },
+    {
+     "id": "aurora-7",
+     "qty": 1
+    },
+    {
+     "id": "sleep-14",
+     "qty": 1
+    }
+   ],
+   "price": 1899,
+   "status": "special",
+   "note": "2026匯入，待確認",
+   "remark": "特殊情況才使用（2027 只賣 A+B，三件以上組合價格留存、不公開）；體驗包",
+   "price2026": 1899
+  },
+  {
+   "id": "combo-24",
+   "name": "",
+   "items": [
+    {
+     "id": "pineapple-7",
+     "qty": 1
+    },
+    {
+     "id": "aurora-7",
+     "qty": 1
+    }
+   ],
+   "price": 1580,
+   "status": "review",
+   "note": "2026匯入，待確認",
+   "remark": "體驗包",
+   "price2026": 1580
+  }
+ ]
+}
