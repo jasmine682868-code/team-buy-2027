@@ -73,7 +73,7 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
     items: c.items.map((i) => ({ productName: fullName(i.id), productSpec: byId.get(i.id).spec, qty: i.qty })),
     price: c.price,
   }));
-  const pageSamples = db.samples.filter((s) => s.status === 'on').map((s) => ({ name: byId.get(s.of)?.name || s.name, spec: s.spec, official: s.official }));
+  const pageSamples = db.samples.filter((s) => s.status === 'on').map((s) => ({ name: byId.get(s.of)?.name || s.name, spec: s.spec, days: s.days || '', official: s.official }));
   const dataJs = `const products=${JSON.stringify(pageProducts)};const combos=${JSON.stringify(pageCombos)};const frozen=[];const oats={"flavors":[],"packages":[]};const gifts=${JSON.stringify(db.gifts)};const notices=${JSON.stringify(db.notices || [])};const plan=${JSON.stringify(db.plan || {})};const planPairs=${JSON.stringify(planPairs)};const planCD=${JSON.stringify(planCD)};const planCheap=${JSON.stringify(planCheap)};const samples=${JSON.stringify(pageSamples)};`;
   const updated = now + ' 更新';
   const draft = previewAll ? '<div class="draft-banner">⚠ 預覽模式：「組合包」包含尚未確認的 2026 匯入組合，僅供看排版，不是正式價目。</div>' : '';
