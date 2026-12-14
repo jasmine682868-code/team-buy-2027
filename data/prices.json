@@ -357,7 +357,7 @@
    "of": "selenium",
    "name": "好硒利X",
    "spec": "14顆/袋",
-   "official": 888,
+   "official": 999,
    "status": "on"
   },
   {
@@ -1181,7 +1181,7 @@
   {
    "threshold": 10000,
    "gift": "試用品正裝 1 盒",
-   "note": "例：",
+   "note": "可選的不只這兩項，以下為其中 2 例",
    "options": [
     {
      "name": "狠順便秋葵膠囊",
@@ -1194,7 +1194,6 @@
      "value": 1580
     }
    ],
-   "more": true,
    "limit": null
   }
  ],
