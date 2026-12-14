@@ -42,10 +42,10 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
     // 主推品顯示 1/3/5 盒；其他品項只顯示單盒價（熱銷商品單入體驗專區）
     tiers: camp.main.includes(p.id) ? tiersOf(p) : tiersOf(p).slice(0, 1),
     // 若某團主把它當主推，顯示 3/5 盒價（摺疊）
-    ...(!camp.main.includes(p.id) ? { special: { names: ['若為團主主推'], tiers: tiersOf(p).slice(1) } } : {}),
+    ...(!camp.main.includes(p.id) ? { special: { names: ['若為團主主推'], tiers: tiersOf(p) } } : {}),
   }));
   const pageCombos = shownCombos.map((c) => ({
-    remark: [c.status === 'on' ? '' : '⚠ 待確認（預覽用，尚未正式公開）', c.remark && c.status !== 'on' ? c.remark : '', c.price2026 && c.price2026 !== c.price ? `2026 年同組合價 $${c.price2026.toLocaleString()}（今年 $${c.price.toLocaleString()}，${c.price > c.price2026 ? '調高' : '調低'} ${Math.abs(((c.price - c.price2026) / c.price2026) * 100).toFixed(1)}%）` : ''].filter(Boolean).join('\n'),
+    remark: [c.status === 'on' ? '' : c.status === 'special' ? '⚠ 特殊情況才使用（預覽用，不公開）' : '⚠ 待確認（預覽用，尚未正式公開）', c.remark && c.status !== 'on' ? c.remark : '', c.price2026 && c.price2026 !== c.price ? `2026 年同組合價 $${c.price2026.toLocaleString()}（今年 $${c.price.toLocaleString()}，${c.price > c.price2026 ? '調高' : '調低'} ${Math.abs(((c.price - c.price2026) / c.price2026) * 100).toFixed(1)}%）` : ''].filter(Boolean).join('\n'),
     p26: c.price2026 && c.price2026 !== c.price ? c.price2026 : 0, comboGift: '', comboGiftValue: 0, img: '', isOffShelf: false, onOfficial: false,
     name: c.name || c.items.map((i) => `${byId.get(i.id).short}${i.qty > 1 ? '×' + i.qty : ''}`).join('+'),
     items: c.items.map((i) => ({ productName: fullName(i.id), productSpec: byId.get(i.id).spec, qty: i.qty })),

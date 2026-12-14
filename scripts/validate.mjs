@@ -6,6 +6,7 @@ const file = process.argv[2] || 'data/prices.json';
 const db = JSON.parse(readFileSync(file, 'utf8'));
 const errors = [];
 const warns = [];
+const specials = []; // 特殊情況才使用的組合（A+B+C 以上），價格留存、不公開
 const reviews = []; // 待確認組合的問題（不擋發布，但要你決定）
 const yen = (n) => n.toLocaleString('en-US');
 
@@ -49,9 +50,10 @@ for (const c of db.campaigns) {
 // 3. 組合包
 for (const c of db.combos) {
   const title = c.name || c.items.map((i) => `${label(i.id)}${i.qty > 1 ? '×' + i.qty : ''}`).join('＋');
-  const bucket = c.status === 'on' ? errors : reviews;
+  const bucket = c.status === 'on' ? errors : c.status === 'special' ? specials : reviews;
   const add = (msg) => bucket.push(`組合「${title}」（${yen(c.price)}）：${msg}`);
 
+  if (c.status === 'on' && !(new Set(c.items.map((i) => i.id)).size === 2 && c.items.every((i) => i.qty === 1))) add('2027 只賣 A+B（2 個不同品項各 1 件）；3 件以上或同品多件請標為「special」（特殊情況才使用）');
   let sumTrial = 0; // 各品團購1盒價相加（不比單買貴）
   let official = 0;
   let missing = false;
@@ -71,14 +73,14 @@ for (const c of db.combos) {
   if (!hasSample) {
     if (c.price > sumTrial) add(`比單買還貴：組合價 ${yen(c.price)} > 各品1盒價相加 ${yen(sumTrial)}（貴 ${yen(c.price - sumTrial)}）`);
     // 提醒：和 2026 年同組合價落差太大（超過 10%）
-    if (c.price2026 && Math.abs(c.price - c.price2026) / c.price2026 > 0.1) (c.status === 'on' ? warns : reviews).push(`組合「${title}」（${yen(c.price)}）：和 2026 年同組合價 ${yen(c.price2026)} 差 ${(((c.price - c.price2026) / c.price2026) * 100).toFixed(1)}%，請確認是否刻意`);
+    if (c.price2026 && Math.abs(c.price - c.price2026) / c.price2026 > 0.1) (c.status === 'on' ? warns : c.status === 'special' ? specials : reviews).push(`組合「${title}」（${yen(c.price)}）：和 2026 年同組合價 ${yen(c.price2026)} 差 ${(((c.price - c.price2026) / c.price2026) * 100).toFixed(1)}%，請確認是否刻意`);
     // 提醒：組合每盒平均比成員的「3盒價每盒平均」還便宜 → 可能吸走 3/5 盒的買家（不擋，只提醒主管注意）
     const boxes = c.items.reduce((a, i) => a + i.qty, 0);
     const avg3 = c.items.reduce((a, i) => a + (byId.get(i.id).tiers['3'] / 3) * i.qty, 0);
-    if (boxes > 0 && c.price < avg3) (c.status === 'on' ? warns : reviews).push(`組合「${title}」（${yen(c.price)}）：每盒平均 ${yen(Math.round(c.price / boxes))}，比成員的3盒價每盒平均 ${yen(Math.round(avg3 / boxes))} 還便宜（比單買省 ${(100 - (c.price / sumTrial) * 100).toFixed(1)}%），可能吸走買3盒、5盒的客人，請確認折扣是否刻意`);
+    if (boxes > 0 && c.price < avg3) (c.status === 'on' ? warns : c.status === 'special' ? specials : reviews).push(`組合「${title}」（${yen(c.price)}）：每盒平均 ${yen(Math.round(c.price / boxes))}，比成員的3盒價每盒平均 ${yen(Math.round(avg3 / boxes))} 還便宜（比單買省 ${(100 - (c.price / sumTrial) * 100).toFixed(1)}%），可能吸走買3盒、5盒的客人，請確認折扣是否刻意`);
     // 「至少 1 個是該團主的主推品」的規則因團主而異，由價目表第二頁的勾選功能呈現，這裡只檢查價格
     const nonMain = c.items.filter((i) => byId.get(i.id)?.kind === 'product' && !campaigns.get('default').main.includes(i.id)).reduce((a, i) => a + i.qty, 0);
-    if (c.items.length >= 3 && nonMain >= 2) (c.status === 'on' ? warns : reviews).push(`組合「${title}」（${yen(c.price)}）：含 ${nonMain} 支非標準主推品，請確認是否合理`);
+    if (c.items.length >= 3 && nonMain >= 2) (c.status === 'on' ? warns : c.status === 'special' ? specials : reviews).push(`組合「${title}」（${yen(c.price)}）：含 ${nonMain} 支非標準主推品，請確認是否合理`);
   }
   c._official = official;
 }
@@ -94,9 +96,10 @@ for (const p of db.products) {
 
 const on = db.combos.filter((c) => c.status === 'on').length;
 console.log(`檢查檔案：${file}`);
-console.log(`商品 ${db.products.length}　體驗包 ${db.samples.length}　組合 ${db.combos.length}（上架 ${on}、待確認 ${db.combos.length - on}）\n`);
+console.log(`商品 ${db.products.length}　體驗包 ${db.samples.length}　組合 ${db.combos.length}（上架 ${on}、特殊情況 ${db.combos.filter((c) => c.status === 'special').length}、待確認 ${db.combos.filter((c) => c.status === 'review').length}）\n`);
 if (errors.length) { console.log(`🔴 錯誤 ${errors.length} 項（不給發布）`); errors.forEach((e) => console.log('  ✗ ' + e)); console.log(); }
 if (reviews.length) { console.log(`🟡 待確認組合的問題 ${reviews.length} 項（不擋發布，但上架前要處理）`); reviews.forEach((e) => console.log('  ? ' + e)); console.log(); }
+if (specials.length) { console.log(`⚪ 特殊情況組合 ${specials.length} 項說明（不公開、不擋發布）`); specials.forEach((e) => console.log('  - ' + e)); console.log(); }
 if (warns.length) { console.log(`⚪ 提醒 ${warns.length} 項`); warns.forEach((e) => console.log('  · ' + e)); console.log(); }
 if (!errors.length) console.log('✅ 沒有錯誤，可以發布');
 process.exit(errors.length ? 1 : 0);
