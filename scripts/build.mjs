@@ -98,6 +98,7 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
     .replaceAll('__UPDATED__', updated)
     .replace('__DRAFT__', draft);
   if (bannerUrl) html = html.replaceAll('https://lh3.googleusercontent.com/d/1uRVzESrmK_zFo5Y7QRYGCmn3oYIQiB5b', bannerUrl);
+  else html = html.replace('<div class="banner-area"><img src="https://lh3.googleusercontent.com/d/1uRVzESrmK_zFo5Y7QRYGCmn3oYIQiB5b"></div>', '');
   mkdirSync(`${OUT}/${camp.slug}`, { recursive: true });
     writeFileSync(`${OUT}/${camp.slug ? camp.slug + '/' : ''}index.html`, html);
 }
