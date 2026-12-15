@@ -229,7 +229,7 @@ function mxSingles(c){var parts=c.items.map(function(it){var p=products.find(fun
 function mxKey(i,j){return (i<j?i+'-'+j:j+'-'+i);}
 function toggleMain(i){if(mxMain.has(i))mxMain.delete(i);else mxMain.add(i);mxRefresh();}
 function togglePick(k){var x=mxPick.indexOf(k);if(x>=0)mxPick.splice(x,1);else mxPick.push(k);mxRefresh();}
-function copyPick(){var t=mxPick.map(function(k,n){var a=k.split('-'),p=products[a[0]],q=products[a[1]],c=mxFind(p,q);if(!c)return (n+1)+'. '+p.name+' ＋ '+q.name+'（未定價）';if(c.hold)return (n+1)+'. '+p.name+' ＋ '+q.name+'（'+c.hold+'）';var o=mxOrig(c);return (n+1)+'. '+p.name+' ＋ '+q.name+'\n   單買團購價 $'+mxSingles(c).sum.toLocaleString()+'（'+mxSingles(c).parts.map(function(x){return x.name+' $'+x.price.toLocaleString();}).join('＋')+'）\n   原價（兩項官網價加總）$'+o.toLocaleString()+'\n   團購優惠價 $'+c.price.toLocaleString()+'\n   折數 '+mxZhe(c)+'\n   省 $'+(o-c.price).toLocaleString();}).join('\n\n');t='請從以下組合中挑 4 個：\n\n'+t;if(navigator.clipboard)navigator.clipboard.writeText(t);alert('已複製：\n\n'+t);}
+function copyPick(){var t=mxPick.map(function(k,n){var a=k.split('-'),p=products[a[0]],q=products[a[1]],c=mxFind(p,q);if(!c)return (n+1)+'. '+p.name+' ＋ '+q.name+'（未定價）';if(c.hold)return (n+1)+'. '+p.name+' ＋ '+q.name+'（'+c.hold+'）';var o=mxOrig(c);return (n+1)+'. '+p.name+' ＋ '+q.name+'\n   原價 $'+o.toLocaleString()+'\n   團購優惠價 $'+c.price.toLocaleString()+'\n   折數 '+mxZhe(c)+'\n   省 $'+(o-c.price).toLocaleString();}).join('\n\n');t='請從以下組合中挑 4 個：\n\n'+t;if(navigator.clipboard)navigator.clipboard.writeText(t);alert('已複製：\n\n'+t);}
 function mxHtml(){
   var live=mxLive();
   if(!mxMain){mxMain=new Set();live.forEach(function(x){if(x.p.tag==='主推')mxMain.add(x.i);});}
