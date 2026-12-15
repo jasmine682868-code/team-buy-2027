@@ -85,6 +85,7 @@ for (const camp of db.campaigns.filter((c) => c.id === 'default')) {
   const pageCombos = shownCombos.map((c) => ({
     remark: [c.status === 'on' ? '' : c.status === 'special' ? '⚠ 特殊情況才使用（預覽用，不公開）' : '⚠ 待確認（預覽用，尚未正式公開）', c.remark && c.status !== 'on' ? c.remark : '', c.price2026 && c.price2026 !== c.price ? `2026：$${c.price2026.toLocaleString()}（2027${c.price < c.price2026 ? '便宜' : '貴'} $${Math.abs(c.price2026 - c.price).toLocaleString()}）${c.gift2026 ? `；2026 年組合有加贈 ${c.gift2026}，2027 不送` : ''}` : ''].filter(Boolean).join('\n'),
     site: (() => { const ids = [...new Set(c.items.map((i) => i.id))]; const s = ids.length === 2 && c.items.every((i) => i.qty === 1) ? siteMap.get(siteKey(ids)) : null; return s ? s.price : 0; })(), siteName: (() => { const ids = [...new Set(c.items.map((i) => i.id))]; const s = ids.length === 2 ? siteMap.get(siteKey(ids)) : null; return s ? s.name : ''; })(),
+    hold: c.hold || '',
     p26: c.price2026 && c.price2026 !== c.price ? c.price2026 : 0, g26: c.gift2026 || '', comboGift: '', comboGiftValue: 0, img: '', isOffShelf: false, onOfficial: false,
     name: c.name || c.items.map((i) => `${byId.get(i.id).short}${i.qty > 1 ? '×' + i.qty : ''}`).join('+'),
     items: c.items.map((i) => ({ productName: fullName(i.id), productSpec: byId.get(i.id).spec, qty: i.qty })),
