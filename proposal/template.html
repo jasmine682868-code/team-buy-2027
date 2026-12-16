@@ -22,6 +22,8 @@ body{margin:0;font-family:"Microsoft JhengHei","微軟正黑體","PingFang TC","
 .prow input[type=text]{padding:3px 5px!important;font-size:12px!important}
 .prow .nm small{color:#888;display:block;font-size:11px}
 .expbar{margin:6px 0;padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.6}.expbar.ok{background:#e8f5e9;color:#256029}.expbar.bad{background:#fde2e2;color:#b00020;font-weight:700}
+.hd{cursor:grab;color:#888;font-size:16px;user-select:none;text-align:center;line-height:1}.hd:active{cursor:grabbing}
+.dragging{opacity:.35}.dropB{box-shadow:0 -3px 0 #2f6fe4}.dropA{box-shadow:0 3px 0 #2f6fe4}
 .warn-exp{background:#fff4d6!important;border-color:#e0a800!important}
 .crow{display:flex;gap:6px;align-items:flex-start;padding:4px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}
 .crow .px{margin-left:auto;white-space:nowrap;color:#555;font-size:12px;text-align:right}
@@ -57,7 +59,7 @@ tr.act td{background:var(--act)}
 .foot{font-size:9px;color:#666;margin:2px 0 8px}
 .notes{margin-top:10px}
 .notes .h{font-weight:700;font-size:12px;margin-bottom:6px}
-.nb{color:var(--note);font-weight:700;font-size:10.5px;line-height:1.75;margin-bottom:10px;white-space:pre-wrap}
+.nb{color:#333;font-size:10.5px;line-height:1.8;margin-bottom:10px;white-space:pre-wrap}.nb .nt{display:block;font-weight:700;color:#111;font-size:11px;border-left:3px solid #8aa0c8;padding-left:6px;margin-bottom:2px}
 .nb .r{color:var(--red)}
 .empty{padding:40px;text-align:center;color:#999}
 @page{size:A4;margin:12mm}
@@ -87,14 +89,19 @@ tr.act td{background:var(--act)}
   <div class="row2"><div><label>提案負責（部門-姓名）</label><input type="text" id="owner" placeholder="例：團購部-OOO"></div><div><label>Email</label><input type="text" id="email"></div></div>
   <div class="hint">提案負責、Email 只存在你自己的瀏覽器，下次開啟會記得。</div>
 
-  <h2>② 單品項方案（保健品）</h2>
-  <div class="hint">預設全部品項都放進方案：<b>主推</b>的顯示 1／3／5 盒價；沒勾主推的其他體驗品只顯示單盒價。不要的品項取消「選」。<b>New!</b> 會加紅字並整列淡藍底。</div>
-  <div class="btns"><button type="button" id="selMain">只留預設主推 3 樣</button><button type="button" id="selAll">全選（其他為單盒體驗）</button><button type="button" id="selNone">全部取消</button></div>
-  <div id="plist"></div>
+  <h2>② 主推品項（顯示 1／3／5 盒價）</h2>
+  <div class="hint">這位團主主推的品項，放在方案表的「主推品項方案」區。取消「主推」就會移到下面的體驗區。按住 ⠿ 拖曳調整順序。<b>New!</b> 會加紅字並整列淡藍底。</div>
+  <div class="btns"><button type="button" id="selMain">只留預設主推 3 樣</button></div>
+  <div id="plistM"></div>
+
+  <h2>③ 全品項體驗區（單盒體驗價）</h2>
+  <div class="hint">其他品項只放單盒體驗價，獨立成「全品項體驗區」。預設全部放進去；不要的取消「選」。想升為主推就勾「主推」。</div>
+  <div class="btns"><button type="button" id="selAll">體驗區全選</button><button type="button" id="selNone">體驗區全部取消</button></div>
+  <div id="plistT"></div>
   <div id="expbar"></div>
   <div class="hint" id="expnote"></div>
 
-  <h2>③ 組合方案（A+B）</h2>
+  <h2>④ 組合方案（A+B）</h2>
   <div class="hint">2027 團購統一賣 A+B。每個組合至少要有 1 樣是這位團主的主推，沒有主推的會自動灰掉不能勾。團主人數多可勾很多組，請團主從中挑。</div>
   <div class="btns"><button type="button" id="cNone">全部取消</button></div>
   <div id="clist"></div>
@@ -104,21 +111,19 @@ tr.act td{background:var(--act)}
   <div id="xlist"></div>
   <div class="btns"><button type="button" id="addX">＋ 新增一列</button></div>
 
-  <h2>④ 合作備註</h2>
+  <h2>⑤ 合作備註</h2>
   <div><b style="font-size:13px">💛 團購滿額贈</b></div>
+  <div class="hint">贈品是我們安排給客人的，不是讓客人選：每一階用<b>下拉選單</b>指定要送哪一樣（沒選的階不會輸出）。按住 ⠿ 拖曳可調整順序。門檻空白＝「下單就送」；限量空白＝不限量。特殊贈品（黃框）可從下拉選單挑，或選「自訂」直接打字，也可刪除。</div>
   <div id="glist"></div>
-  <div style="margin-top:6px"><b style="font-size:13px">特殊贈品</b>（團主專屬，例：杯墊下單就送；門檻空白＝下單就送）</div>
-  <div id="cglist"></div>
-  <div class="btns"><button type="button" id="addCG">＋ 新增特殊贈品</button></div>
-  <label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px"><input type="checkbox" id="glimit" checked>附註「數量有限，贈完為止」</label>
+  <div class="btns"><button type="button" id="addCG">＋ 新增特殊贈品／門檻</button><button type="button" id="sortG">依門檻由小到大排</button></div>
   <div style="margin-top:10px"><b style="font-size:13px">其他備註區塊</b>（抽獎、限定活動…）</div>
   <div id="nlist"></div>
   <div class="btns"><button type="button" id="addN">＋ 新增備註區塊</button></div>
 
-  <h2>⑤ 輸出</h2>
+  <h2>⑥ 輸出</h2>
   <label>檔名（存成 PDF 時的預設檔名）</label><input type="text" id="fname">
-  <div class="hint">預設格式：團主_NISORO開團方案_開團年月（例：漢克_NISORO開團方案_202612），可以直接改。</div>
-  <label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px"><input type="checkbox" id="foot" checked>表格下方顯示「非主推品項僅單盒體驗價」說明小字</label>
+  <div class="hint">格式固定：團主_NISORO開團方案_開團年月（例：泰辣_NISORO開團方案_202701），會跟著團主和開團日期自動變。要自己改也可以，檔名最後請保留 6 碼年月。</div>
+  <label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px"><input type="checkbox" id="foot" checked>體驗區表格下方顯示「僅單盒體驗價」說明小字</label>
   <div id="checks"></div>
   <button class="primary" id="print" type="button">🖨 輸出 PDF（按下後，目的地選「另存為 PDF」）</button>
   <div class="btns" style="margin-top:8px"><button type="button" id="reset">清除全部，重新開始</button></div>
@@ -147,47 +152,50 @@ function range(){var a=parse(S.start),b=parse(S.end);if(!a)return '';
  var t=a.getFullYear()+'/'+pad(a.getMonth()+1)+'/'+pad(a.getDate())+'-'+(b.getFullYear()!==a.getFullYear()?b.getFullYear()+'/':'')+pad(b.getMonth()+1)+'/'+pad(b.getDate());
  return t+(days>0?' (共'+days+'天)':'');}
 
-function giftDefault(g){
- var o=g.options||[];
- if(o.length===1)return o[0].name+o[0].spec+' (價值$'+fmt(o[0].value)+')';
- var vs=o.map(function(x){return x.value;});var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
- var val=o.length?' (價值$'+fmt(mn)+(mx!==mn?'～$'+fmt(mx):'')+')':'';
- if(o.length===2&&g.threshold>5000&&g.threshold<12000)return o.map(function(x){return x.name+x.spec;}).join('／')+' 二選一 (價值$'+o.map(function(x){return fmt(x.value);}).join('／$')+')';
- return g.gift+(g.note?'（'+g.note+'）':'')+val;
-}
+function optLabel(g,o){var v=' (價值$'+fmt(o.value)+')';
+ if(/官網體驗包/.test(g.gift))return '官網體驗包 '+o.name+o.spec+v;
+ if(/試用品正裝/.test(g.gift))return '試用品正裝 '+o.name+v;
+ return o.name+o.spec+v;}
+var FL=[];G.forEach(function(g,gi){(g.options||[]).forEach(function(o){FL.push({gi:gi,label:optLabel(g,o)});});});
+function stdLine(g,i){var fs=FL.filter(function(f){return f.gi===i;});return {id:'std'+i,std:true,on:false,th:g.threshold,lim:'',sel:fs.length===1?fs[0].label:'',text:''};}
+function giftText(l){return l.sel==='__c'?(l.text||''):(l.sel||'');}
 
 var S;
 function fresh(){
  var today=new Date();
  S={kol:'',start:'',end:'',pdate:iso(today),company:DATA.company,owner:'',email:'',
-    order:P.map(function(p){return p.id;}),prods:{},combos:{},extra:[],gtier:{},cgift:[],glimit:true,notes:[],fname:'',fnameManual:false,foot:true};
+    order:P.map(function(p){return p.id;}),prods:{},combos:{},extra:[],glines:[],notes:[],fname:'',fnameManual:false,foot:true};
  P.forEach(function(p){S.prods[p.id]={on:true,main:DATA.defaultMain.indexOf(p.id)>=0,isNew:DATA.newFlags.indexOf(p.id)>=0,exp:DATA.expiry[p.id]||''};});
- G.forEach(function(g,i){S.gtier[i]={on:false,th:g.threshold,text:giftDefault(g)};});
+ S.glines=G.map(stdLine);
 }
 function load(){
  fresh();
  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){
-   ['kol','start','end','pdate','company','owner','email','fname','fnameManual','foot','glimit'].forEach(function(k){if(s[k]!==undefined)S[k]=s[k];});
+   ['kol','start','end','pdate','company','owner','email','fname','fnameManual','foot'].forEach(function(k){if(s[k]!==undefined)S[k]=s[k];});
    Object.keys(S.prods).forEach(function(id){if(s.prods&&s.prods[id]){var e=S.prods[id].exp;Object.assign(S.prods[id],s.prods[id]);S.prods[id].exp=e;}});
    if(s.order){var o=s.order.filter(function(id){return pById[id];});P.forEach(function(p){if(o.indexOf(p.id)<0)o.push(p.id);});S.order=o;}
-   if(s.combos)S.combos=s.combos;if(s.extra)S.extra=s.extra;if(s.cgift)S.cgift=s.cgift;if(s.notes)S.notes=s.notes;
-   if(s.gtier)Object.keys(S.gtier).forEach(function(i){if(s.gtier[i])Object.assign(S.gtier[i],s.gtier[i]);});
+   if(s.combos)S.combos=s.combos;if(s.extra)S.extra=s.extra;if(s.notes)S.notes=s.notes;
+   if(s.glines){S.glines=s.glines;G.forEach(function(g,k){if(!S.glines.some(function(l){return l.id==='std'+k;}))S.glines.push(stdLine(g,k));});
+    S.glines.forEach(function(l){if(l.sel===undefined){if(l.std){var k=+l.id.slice(3),d=stdLine(G[k]||{options:[]},k);l.sel=d.sel;l.text='';}else{l.sel=l.text?'__c':'';}}});}
+   else if(s.gtier||s.cgift){S.glines.forEach(function(l,k){if(s.gtier&&s.gtier[k])Object.assign(l,s.gtier[k]);});(s.cgift||[]).forEach(function(x,k){S.glines.push({id:'c'+k,std:false,on:true,th:x.th,lim:'',sel:'__c',text:x.text});});}
  }}catch(e){}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
 
 // ── 組合是否可用 ──
 function comboOk(c){return c.items.some(function(it){return S.prods[it.id]&&S.prods[it.id].main;});}
-function comboName(c){return c.items.map(function(it){var p=pById[it.id];return p?p.short:it.id;}).join('＋');}
+function comboName(c){return c.items.map(function(it){var p=pById[it.id];return p?p.name:it.id;}).join('＋');}
 
 // ── 表單 ──
 function buildForm(){
  $('upd').textContent=DATA.updated.split(' ')[0];
  $('expnote').textContent=DATA.expiryNote;
- // 單品
- var h='<div class="prow head"><span>選</span><span>品項</span><span>主推</span><span>New!</span><span>效期</span><span>順序</span></div>';
- dispOrder().forEach(function(p){h+='<div class="prow" data-id="'+p.id+'"><input type="checkbox" class="pOn"><span class="nm">'+esc(p.short)+'<small>'+esc(p.spec)+'・官網 $'+fmt(p.official)+'</small></span><label style="margin:0"><input type="checkbox" class="pMain"></label><label style="margin:0"><input type="checkbox" class="pNew"></label><input type="text" class="pExp" placeholder="2029.01"><span><button type="button" class="mv pUp" title="往上">▲</button><button type="button" class="mv pDn" title="往下">▼</button></span></div>';});
- $('plist').innerHTML=h;
+ // 單品：主推區／體驗區
+ var head='<div class="prow head"><span>選</span><span>品項</span><span>主推</span><span>New!</span><span>效期</span><span>拖曳</span></div>';
+ var hm='',ht='';
+ dispOrder().forEach(function(p){var h='';h+='<div class="prow" data-id="'+p.id+'"><input type="checkbox" class="pOn"><span class="nm">'+esc(p.name)+'<small>'+esc(p.spec)+'・官網 $'+fmt(p.official)+'</small></span><label style="margin:0"><input type="checkbox" class="pMain"></label><label style="margin:0"><input type="checkbox" class="pNew"></label><input type="text" class="pExp" placeholder="2029.01"><span class="hd" title="按住拖曳調整順序">⠿</span></div>';if(S.prods[p.id].main)hm+=h;else ht+=h;});
+ $('plistM').innerHTML=head+(hm||'<div class="hint">還沒有主推品項，請從下面體驗區勾「主推」。</div>');
+ $('plistT').innerHTML=head+ht;
  // 組合
  var a='',b='';
  C.forEach(function(c){
@@ -195,16 +203,13 @@ function buildForm(){
   if(c.special)b+=row;else a+=row;});
  $('clist').innerHTML=a;
  $('splist').innerHTML=b?'<div class="hint" style="margin-top:8px"><b>專案組合（A+B+C）</b>：不是一般團購的做法，只有特殊團／專案才放。</div>'+b:'';
- // 滿額贈
- var g='';
- G.forEach(function(x,i){g+='<div class="blk" data-i="'+i+'"><label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px;margin:0"><input type="checkbox" class="gOn">滿 $</label><input type="number" class="gTh" style="width:110px;margin-left:4px;padding:3px 6px"><input type="text" class="gTxt" style="margin-top:4px"></div>';});
- $('glist').innerHTML=g;
+
+ renderGL();
 }
 function syncForm(){
- $('kol').value=S.kol;$('start').value=S.start;$('end').value=S.end;$('pdate').value=S.pdate;$('company').value=S.company;$('owner').value=S.owner;$('email').value=S.email;$('fname').value=S.fname;$('foot').checked=S.foot;$('glimit').checked=S.glimit;
+ $('kol').value=S.kol;$('start').value=S.start;$('end').value=S.end;$('pdate').value=S.pdate;$('company').value=S.company;$('owner').value=S.owner;$('email').value=S.email;$('fname').value=S.fname;$('foot').checked=S.foot;
  document.querySelectorAll('.prow[data-id]').forEach(function(r){var s=S.prods[r.dataset.id];r.querySelector('.pOn').checked=s.on;r.querySelector('.pMain').checked=s.main;r.querySelector('.pNew').checked=s.isNew;r.querySelector('.pExp').value=s.exp;});
- document.querySelectorAll('.blk[data-i]').forEach(function(r){var s=S.gtier[r.dataset.i];r.querySelector('.gOn').checked=s.on;r.querySelector('.gTh').value=s.th;r.querySelector('.gTxt').value=s.text;});
- syncCombos();renderX();renderN();renderCG();
+ syncCombos();renderX();renderN();renderGL();
 }
 function syncCombos(){
  document.querySelectorAll('.crow[data-id]').forEach(function(r){
@@ -220,9 +225,19 @@ function renderX(){
   '<div class="row2"><div><label>規格</label><input type="text" class="xSpec" value="'+esc(x.spec)+'"></div><div><label>原價</label><input type="number" class="xOrig" value="'+esc(x.orig)+'"></div><div><label>團購價</label><input type="number" class="xPrice" value="'+esc(x.price)+'"></div></div></div>';});
  $('xlist').innerHTML=h;
 }
-function renderCG(){
- var h='';S.cgift.forEach(function(x,i){h+='<div class="blk" data-i="'+i+'"><a href="#" class="x cgDel">刪除</a><label style="margin-top:0">門檻（空白＝下單就送）</label><input type="number" class="cgTh" value="'+esc(x.th)+'" placeholder="例：6999，或空白"><label>贈品</label><input type="text" class="cgTxt" value="'+esc(x.text)+'" placeholder="例：TYSOLA 杯墊"></div>';});
- $('cglist').innerHTML=h;
+function giftSel(l){
+ var o=function(f){return '<option value="'+esc(f.label)+'"'+(l.sel===f.label?' selected':'')+'>'+esc(f.label)+'</option>';};
+ var h='<option value="">— 請選擇贈品 —</option>';
+ if(l.std){var gi=+l.id.slice(3);FL.forEach(function(f){if(f.gi===gi)h+=o(f);});}
+ else G.forEach(function(g,gi){var fs=FL.filter(function(f){return f.gi===gi;});if(!fs.length)return;h+='<optgroup label="滿 $'+fmt(g.threshold)+'：'+esc(g.gift)+'">'+fs.map(o).join('')+'</optgroup>';});
+ h+='<option value="__c"'+(l.sel==='__c'?' selected':'')+'>✏ 自訂（手動輸入，例：TYSOLA 杯墊）</option>';
+ return h;
+}
+function renderGL(){
+ var h='';S.glines.forEach(function(l,i){h+='<div class="blk gl" data-i="'+i+'"'+(l.std?'':' style="border-color:#f0b429;background:#fffaf0"')+'><div style="display:flex;gap:6px;align-items:center"><span class="hd" title="按住拖曳調整順序">⠿</span><label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px;margin:0"><input type="checkbox" class="gOn"'+(l.on?' checked':'')+'>'+(l.std?'':'特殊 ')+'滿 $</label><input type="number" class="gTh" value="'+esc(l.th)+'" placeholder="空白＝下單就送" style="width:130px;padding:3px 6px">'+(l.std?'':'<a href="#" class="x gDel" style="margin-left:auto">刪除</a>')+'</div>'+
+  '<div style="display:flex;gap:6px;margin-top:4px;align-items:center"><select class="gSel" style="flex:1;min-width:0">'+giftSel(l)+'</select><span style="font-size:12px;color:#555;white-space:nowrap">限量</span><input type="number" min="1" class="gLim" value="'+esc(l.lim)+'" placeholder="份數" style="width:78px;padding:3px 6px"></div>'+
+  (l.sel==='__c'?'<input type="text" class="gTxt" value="'+esc(l.text)+'" placeholder="自訂贈品，例：TYSOLA 杯墊" style="margin-top:4px">':'')+'</div>';});
+ $('glist').innerHTML=h;
 }
 function renderN(){
  var h='';S.notes.forEach(function(n,i){h+='<div class="blk" data-i="'+i+'"><a href="#" class="x nDel">刪除</a>'+
@@ -237,13 +252,9 @@ function dispOrder(){var l=S.order.map(function(id){return pById[id];});return l
 function pickedProducts(){
  return dispOrder().filter(function(p){return S.prods[p.id].on;});
 }
-function autoName(){
- var d=parse(S.start);var ym=d?d.getFullYear()+pad(d.getMonth()+1):'';
- return [S.kol||'團主','NISORO開團方案',ym].filter(Boolean).join('_');
-}
-function allTiers(){var t=[];G.forEach(function(g,i){var x=S.gtier[i];if(x.on&&x.text)t.push({th:Number(x.th)||0,text:x.text});});
- S.cgift.forEach(function(x){if(x.text)t.push({th:Number(x.th)||0,text:x.text});});
- return t.sort(function(a,b){return a.th-b.th;});}
+function ymOf(){var d=parse(S.start)||parse(S.end)||parse(S.pdate)||new Date();return d.getFullYear()+pad(d.getMonth()+1);}
+function autoName(){return (S.kol||'團主')+'_NISORO開團方案_'+ymOf();}
+function allTiers(){return S.glines.filter(function(l){return l.on&&giftText(l);}).map(function(l){return {th:Number(l.th)||0,lim:Number(l.lim)||0,text:giftText(l)};});}
 function sheetHTML(){
  var ps=pickedProducts();
  var cs=C.filter(function(c){return S.combos[c.id]&&comboOk(c)&&!c.hold;});
@@ -252,16 +263,24 @@ function sheetHTML(){
     '<tr><td class="red">開團日期｜'+esc(range())+'</td><td>統一編號｜'+esc(DATA.taxId)+'</td></tr>'+
     '<tr><td>提案日期｜'+esc(slash(S.pdate))+'</td><td>提案負責｜'+esc(S.owner)+'</td></tr>'+
     '<tr><td></td><td class="lnk">'+esc(S.email)+'</td></tr></table>';
- if(ps.length){
-  h+='<div class="sec">單品項方案(保健品)</div><table class="t"><colgroup><col style="width:30%"><col style="width:10%"><col style="width:9%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:9.5%"></colgroup>'+
+ var pm=ps.filter(function(p){return S.prods[p.id].main;}),pt=ps.filter(function(p){return !S.prods[p.id].main;});
+ var cell=function(p,q){var pr=p.tiers[q];if(!pr)return '<td>—</td>';var o=p.official*Number(q);return '<td>'+fmt(pr)+'<span class="zh">'+zhe(pr,o)+'</span></td>';};
+ var nm=function(p,s){return '<td>'+(s.isNew?'<span class="nw">New!</span>':'')+esc(p.name)+'</td><td>'+esc(p.spec)+'</td><td>'+fmt(p.official)+'</td>';};
+ if(pm.length){
+  h+='<div class="sec">主推品項方案(保健品)</div><table class="t"><colgroup><col style="width:30%"><col style="width:10%"><col style="width:9%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:9.5%"></colgroup>'+
    '<tr><th rowspan="2" class="y">項目</th><th rowspan="2" class="y">規格</th><th rowspan="2" class="y">原價</th><th colspan="3" class="b">團購價</th><th rowspan="2" class="g">效期</th></tr>'+
    '<tr><th class="gr">單盒</th><th class="gr">3盒組</th><th class="gr">5盒組</th></tr>';
-  ps.forEach(function(p){var s=S.prods[p.id];
-   var cell=function(q){var pr=p.tiers[q];if(!pr)return '<td>—</td>';var o=p.official*Number(q);return '<td>'+fmt(pr)+'<span class="zh">'+zhe(pr,o)+'</span></td>';};
-   h+='<tr'+(s.isNew?' class="new"':'')+'><td>'+(s.isNew?'<span class="nw">New!</span>':'')+esc(p.name)+'</td><td>'+esc(p.spec)+'</td><td>'+fmt(p.official)+'</td>'+
-      cell('1')+(s.main?cell('3')+cell('5'):'<td>—</td><td>—</td>')+'<td>'+esc(s.exp)+'</td></tr>';});
+  pm.forEach(function(p){var s=S.prods[p.id];
+   h+='<tr'+(s.isNew?' class="new"':'')+'>'+nm(p,s)+cell(p,'1')+cell(p,'3')+cell(p,'5')+'<td>'+esc(s.exp)+'</td></tr>';});
   h+='</table>';
-  if(S.foot&&ps.some(function(p){return !S.prods[p.id].main;}))h+='<div class="foot">※ 非主推品項僅提供單盒體驗價；3盒組、5盒組為團主主推品項限定。</div>';
+ }
+ if(pt.length){
+  h+='<div class="sec">全品項體驗區(保健品・單盒體驗價)</div><table class="t"><colgroup><col style="width:30%"><col style="width:10%"><col style="width:9%"><col style="width:34.5%"><col style="width:9.5%"></colgroup>'+
+   '<tr><th class="y">項目</th><th class="y">規格</th><th class="y">原價</th><th class="b">團購價(單盒體驗價)</th><th class="g">效期</th></tr>';
+  pt.forEach(function(p){var s=S.prods[p.id];
+   h+='<tr'+(s.isNew?' class="new"':'')+'>'+nm(p,s)+cell(p,'1')+'<td>'+esc(s.exp)+'</td></tr>';});
+  h+='</table>';
+  if(S.foot)h+='<div class="foot">※ 體驗區品項僅提供單盒體驗價；3盒組、5盒組為團主主推品項限定。</div>';
  }
  if(cs.length||S.extra.length){
   h+='<div class="sec">組合方案(保健品)</div><table class="t"><colgroup><col style="width:30%"><col style="width:10%"><col style="width:9%"><col style="width:34.5%"><col style="width:9.5%"></colgroup>'+
@@ -276,12 +295,22 @@ function sheetHTML(){
  var nb='';
  var tiers=allTiers();
  if(tiers.length){
-  nb+='<div class="nb">💛 團購滿額贈｜'+(tiers.length===3?'三階段':tiers.length+'階段')+'滿額贈：\n'+tiers.map(function(t,i){return (i+1)+'. '+(t.th>0?'滿額$'+fmt(t.th)+'送 ':'下單就送 ')+esc(t.text);}).join('\n')+(S.glimit?'\n（數量有限，贈完為止）':'')+'</div>';
+  nb+='<div class="nb"><span class="nt">💛 團購滿額贈｜'+(tiers.length===3?'三階段':tiers.length+'階段')+'滿額贈：</span>'+tiers.map(function(t,i){return (i+1)+'. '+(t.th>0?'滿額$'+fmt(t.th)+'送 ':'下單就送 ')+esc(t.text)+(t.lim>0?'（限量 '+fmt(t.lim)+' 份，贈完為止）':'');}).join('\n')+'</div>';
  }
- S.notes.forEach(function(n){if(!n.title&&!n.body)return;nb+='<div class="nb">💛 '+esc(n.title)+(n.red?' <span class="r">'+esc(n.red)+'</span>':'')+(n.body?'\n'+esc(n.body):'')+'</div>';});
+ S.notes.forEach(function(n){if(!n.title&&!n.body)return;nb+='<div class="nb"><span class="nt">💛 '+esc(n.title)+(n.red?' <span class="r">'+esc(n.red)+'</span>':'')+'</span>'+esc(n.body)+'</div>';});
  if(nb)h+='<div class="notes"><div class="h">合作備註</div>'+nb+'</div>';
  if(!ps.length&&!cs.length&&!S.extra.length&&!nb)h+='<div class="empty">← 從左邊勾選品項，這裡就會出現方案</div>';
  return h+'</div>';
+}
+function sortable(box,itemSel,handleSel,onDrop){
+ var drag=null;
+ function clear(){box.querySelectorAll('.dropA,.dropB,.dragging').forEach(function(e){e.classList.remove('dropA','dropB','dragging');});box.querySelectorAll(itemSel).forEach(function(e){e.draggable=false;});}
+ box.addEventListener('mousedown',function(e){var h=e.target.closest(handleSel);if(!h)return;h.closest(itemSel).draggable=true;});
+ box.addEventListener('mouseup',function(){if(!drag)clear();});
+ box.addEventListener('dragstart',function(e){var it=e.target.closest(itemSel);if(!it||!it.draggable)return;drag=it;e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','x');setTimeout(function(){it.classList.add('dragging');},0);});
+ box.addEventListener('dragover',function(e){if(!drag)return;var it=e.target.closest(itemSel);if(!it||it===drag)return;e.preventDefault();var r=it.getBoundingClientRect();box.querySelectorAll('.dropA,.dropB').forEach(function(x){x.classList.remove('dropA','dropB');});it.classList.add(e.clientY<r.top+r.height/2?'dropB':'dropA');});
+ box.addEventListener('drop',function(e){if(!drag)return;e.preventDefault();var it=e.target.closest(itemSel),f=drag;drag=null;clear();if(it&&it!==f){var r=it.getBoundingClientRect();onDrop(f,it,e.clientY<r.top+r.height/2);}});
+ box.addEventListener('dragend',function(){drag=null;clear();});
 }
 function expDays(){var d=parse(DATA.expiryUpdated);return d?Math.floor((new Date()-d)/86400000):null;}
 function expBar(){var n=expDays(),el=$('expbar');if(n===null){el.innerHTML='';return;}
@@ -296,8 +325,11 @@ function checks(){
  var ps=pickedProducts();
  if(!ps.length)m.push('還沒勾任何單品項');
  if(ps.length&&!ps.some(function(p){return S.prods[p.id].main;}))m.push('沒有勾任何主推品項');
- ps.forEach(function(p){if(!S.prods[p.id].exp)m.push('「'+p.short+'」效期還沒填');});
+ ps.forEach(function(p){if(!S.prods[p.id].exp)m.push('「'+p.name+'」效期還沒填');});
  var gn=allTiers().length;
+ S.glines.forEach(function(l){if(l.on&&!giftText(l))m.push('滿額贈'+(Number(l.th)>0?'（滿 $'+fmt(l.th)+'）':'')+'已勾選但還沒選贈品');});
+ if(!/_\d{6}$/.test(S.fname||autoName()))m.push('檔名最後沒有 6 碼年月（例：_202701）');
+ if(!S.start)m.push('沒選開團日期時，檔名年月暫用提案日期的月份');
  if(gn&&gn!==3)m.push('滿額贈目前勾了 '+gn+' 階，每一檔固定是三階');
  if(!gn)m.push('沒有勾滿額贈（如果這檔有，請照馬馬公布的勾選）');
  var el=$('checks');el.innerHTML=m.length?'<b>輸出前檢查：</b><br>'+m.map(function(x){return '・'+esc(x);}).join('<br>'):'';el.classList.toggle('on',m.length>0);
@@ -317,25 +349,26 @@ function bind(){
  ['kol','start','end','pdate','company','owner','email'].forEach(function(k){$(k).addEventListener('input',function(){S[k]=this.value;render();});});
  $('fname').addEventListener('input',function(){S.fname=this.value;S.fnameManual=true;render();});
  $('foot').addEventListener('change',function(){S.foot=this.checked;render();});
- $('glimit').addEventListener('change',function(){S.glimit=this.checked;render();});
- $('plist').addEventListener('input',function(ev){var r=ev.target.closest('.prow[data-id]');if(!r)return;var s=S.prods[r.dataset.id],t=ev.target;
+ var pin=function(ev){var r=ev.target.closest('.prow[data-id]');if(!r)return;var s=S.prods[r.dataset.id],t=ev.target;
   if(t.classList.contains('pOn'))s.on=t.checked;if(t.classList.contains('pMain')){s.main=t.checked;if(t.checked)s.on=true;buildForm();syncForm();render();return;}
-  if(t.classList.contains('pNew'))s.isNew=t.checked;if(t.classList.contains('pExp'))s.exp=t.value;render();});
- $('plist').addEventListener('click',function(ev){var t=ev.target;if(!t.classList.contains('pUp')&&!t.classList.contains('pDn'))return;
-  var id=t.closest('.prow[data-id]').dataset.id,i=S.order.indexOf(id),main=S.prods[id].main,step=t.classList.contains('pUp')?-1:1,j=i+step;
-  while(j>=0&&j<S.order.length&&S.prods[S.order[j]].main!==main)j+=step;
-  if(j<0||j>=S.order.length)return;
-  var a=S.order[i];S.order[i]=S.order[j];S.order[j]=a;buildForm();syncForm();render();});
- $('selMain').onclick=function(){P.forEach(function(p){S.prods[p.id].on=DATA.defaultMain.indexOf(p.id)>=0;S.prods[p.id].main=DATA.defaultMain.indexOf(p.id)>=0;});syncForm();render();};
- $('selAll').onclick=function(){P.forEach(function(p){S.prods[p.id].on=true;});syncForm();render();};
- $('selNone').onclick=function(){P.forEach(function(p){S.prods[p.id].on=false;});syncForm();render();};
+  if(t.classList.contains('pNew'))s.isNew=t.checked;if(t.classList.contains('pExp'))s.exp=t.value;render();};
+ $('plistM').addEventListener('input',pin);$('plistT').addEventListener('input',pin);
+ $('selMain').onclick=function(){P.forEach(function(p){S.prods[p.id].main=DATA.defaultMain.indexOf(p.id)>=0;if(S.prods[p.id].main)S.prods[p.id].on=true;});buildForm();syncForm();render();};
+ $('selAll').onclick=function(){P.forEach(function(p){if(!S.prods[p.id].main)S.prods[p.id].on=true;});syncForm();render();};
+ $('selNone').onclick=function(){P.forEach(function(p){if(!S.prods[p.id].main)S.prods[p.id].on=false;});syncForm();render();};
  var cl=function(ev){var r=ev.target.closest('.crow[data-id]');if(!r||!ev.target.classList.contains('cOn'))return;if(ev.target.checked)S.combos[r.dataset.id]=true;else delete S.combos[r.dataset.id];render();};
  $('clist').addEventListener('change',cl);$('splist').addEventListener('change',cl);
  $('cNone').onclick=function(){S.combos={};syncCombos();render();};
- $('glist').addEventListener('input',function(ev){var r=ev.target.closest('.blk[data-i]');if(!r)return;var s=S.gtier[r.dataset.i];if(ev.target.classList.contains('gOn'))s.on=ev.target.checked;if(ev.target.classList.contains('gTh'))s.th=ev.target.value;if(ev.target.classList.contains('gTxt'))s.text=ev.target.value;render();});
- $('addCG').onclick=function(){S.cgift.push({th:'',text:''});renderCG();render();};
- $('cglist').addEventListener('input',function(ev){var r=ev.target.closest('.blk[data-i]');if(!r)return;var x=S.cgift[r.dataset.i],c=ev.target.classList;if(c.contains('cgTh'))x.th=ev.target.value;if(c.contains('cgTxt'))x.text=ev.target.value;render();});
- $('cglist').addEventListener('click',function(ev){if(ev.target.classList.contains('cgDel')){ev.preventDefault();S.cgift.splice(ev.target.closest('.blk').dataset.i,1);renderCG();render();}});
+ $('glist').addEventListener('input',function(ev){var r=ev.target.closest('.gl[data-i]');if(!r)return;var l=S.glines[r.dataset.i],c=ev.target.classList;
+  if(c.contains('gOn'))l.on=ev.target.checked;if(c.contains('gTh'))l.th=ev.target.value;if(c.contains('gTxt'))l.text=ev.target.value;if(c.contains('gLim'))l.lim=ev.target.value;
+  if(c.contains('gSel')){l.sel=ev.target.value;renderGL();}render();});
+ $('glist').addEventListener('click',function(ev){if(ev.target.classList.contains('gDel')){ev.preventDefault();S.glines.splice(ev.target.closest('.gl').dataset.i,1);renderGL();render();}});
+ $('addCG').onclick=function(){S.glines.push({id:'c'+Date.now(),std:false,on:true,th:'',lim:'',sel:'',text:''});renderGL();render();};
+ $('sortG').onclick=function(){S.glines=S.glines.map(function(l,i){return [l,i];}).sort(function(a,b){return ((Number(a[0].th)||0)-(Number(b[0].th)||0))||(a[1]-b[1]);}).map(function(x){return x[0];});renderGL();render();};
+ var pdrop=function(from,to,before){var a=from.dataset.id,b=to.dataset.id;if(S.prods[a].main!==S.prods[b].main)return;
+  S.order.splice(S.order.indexOf(a),1);var k=S.order.indexOf(b);S.order.splice(before?k:k+1,0,a);buildForm();syncForm();render();};
+ sortable($('plistM'),'.prow[data-id]','.hd',pdrop);sortable($('plistT'),'.prow[data-id]','.hd',pdrop);
+ sortable($('glist'),'.gl[data-i]','.hd',function(from,to,before){var a=+from.dataset.i,b=+to.dataset.i,x=S.glines.splice(a,1)[0];if(a<b)b--;S.glines.splice(before?b:b+1,0,x);renderGL();render();});
  $('addX').onclick=function(){S.extra.push({name:'',sub:'',spec:'',orig:'',price:''});renderX();render();};
  $('xlist').addEventListener('input',function(ev){var r=ev.target.closest('.blk[data-i]');if(!r)return;var x=S.extra[r.dataset.i],c=ev.target.classList;
   if(c.contains('xName'))x.name=ev.target.value;if(c.contains('xSub'))x.sub=ev.target.value;if(c.contains('xSpec'))x.spec=ev.target.value;if(c.contains('xOrig'))x.orig=ev.target.value;if(c.contains('xPrice'))x.price=ev.target.value;render();});
@@ -346,8 +379,8 @@ function bind(){
  $('nlist').addEventListener('click',function(ev){if(ev.target.classList.contains('nDel')){ev.preventDefault();S.notes.splice(ev.target.closest('.blk').dataset.i,1);renderN();render();}});
  $('reset').onclick=function(){if(!confirm('要清除所有已勾選與輸入的內容嗎？（提案負責、Email 會保留）'))return;var o=S.owner,e=S.email;fresh();S.owner=o;S.email=e;syncForm();render();};
  $('print').onclick=function(){var ps=pickedProducts(),n=expDays();
-  var list=ps.map(function(p){return '・'+p.short+'：'+(S.prods[p.id].exp||'（空白）');}).join('\n');
-  if(ps.length&&!confirm('請再確認一次效期（資料更新日 '+slash(DATA.expiryUpdated)+(n>30?'，已超過 30 天！':'')+'）：\n\n'+list+'\n\n都是最新的嗎？按「確定」繼續輸出。'))return;
+  var list=ps.map(function(p){return '・'+p.name+'：'+(S.prods[p.id].exp||'（空白）');}).join('\n');
+  if(ps.length&&!confirm('請再確認一次效期（資料更新日 '+slash(DATA.expiryUpdated)+(n>30?'，已超過 30 天！':'')+'）：\n\n'+list+'\n\n都是最新的嗎？\n\n輸出檔名：'+(S.fname||autoName())+'.pdf\n按「確定」繼續輸出。'))return;
   var t=document.title;document.title=S.fname||autoName();render();window.print();setTimeout(function(){document.title=t;},800);};
 }
 load();buildForm();syncForm();bind();render();

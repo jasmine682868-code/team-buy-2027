@@ -1,8 +1,8 @@
 {
   "company": "康鮮國際股份有限公司",
   "taxId": "24939499",
-  "expiryUpdated": "2026-12-10",
-  "expiryNote": "效期預設值取自 2026/12 的方案，每批不同，開方案前請確認",
+  "expiryUpdated": "2026-12-15",
+  "expiryNote": "效期取自 NISORO 常溫庫存表 12/15（每個品項取正裝規格的效期），每批進貨不同，開方案前請確認",
   "expiry": {
     "pineapple": "2028.08",
     "aurora": "2028.03",
@@ -11,7 +11,15 @@
     "sleep": "2029.01",
     "sugarshield": "2029.03",
     "fishoil-mix": "2029.04",
-    "fishoil-epa": "2029.04"
+    "fishoil-epa": "2029.04",
+    "selenium": "2029.09",
+    "okra": "2029.05",
+    "heart": "2028.05",
+    "yangmi": "2028.04",
+    "anthocyanin": "2028.06"
   },
-  "newFlags": ["fishoil-mix", "fishoil-epa"]
+  "newFlags": [
+    "fishoil-mix",
+    "fishoil-epa"
+  ]
 }
