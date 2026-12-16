@@ -86,8 +86,8 @@ tr.act td{background:var(--act)}
   <div class="row2"><div><label>開團日期（起）</label><input type="date" id="start"></div><div><label>開團日期（迄）</label><input type="date" id="end"></div></div>
   <div class="hint" id="dayhint"></div>
   <div class="row2"><div><label>提案日期</label><input type="date" id="pdate"></div><div><label>提案單位</label><input type="text" id="company"></div></div>
-  <div class="row2"><div><label>提案負責（部門-姓名）</label><input type="text" id="owner" placeholder="例：團購部-OOO"></div><div><label>Email</label><input type="text" id="email"></div></div>
-  <div class="hint">提案負責、Email 只存在你自己的瀏覽器，下次開啟會記得。</div>
+  <div class="row2"><div><label>提案負責（部門-姓名）</label><select id="ownerSel"><option value="">— 請選擇 —</option><option>團購行銷部-李依潔(Jessie)</option><option>團購行銷部-王佩晴(Pei)</option><option>團購行銷部-馬詩涵(馬馬)</option><option value="__c">✏ 自填（其他人開立）</option></select><input type="text" id="owner" placeholder="例：團購行銷部-OOO" style="margin-top:4px;display:none"></div><div><label>Email</label><input type="text" id="email" placeholder="第一次請自己填"></div></div>
+  <div class="hint">第一次選到某個人時，請自己打一次 Email；之後在這台電腦選到他就會自動帶入。Email 只存在你自己的瀏覽器，不會上傳。</div>
 
   <h2>② 主推品項（顯示 1／3／5 盒價）</h2>
   <div class="hint">這位團主主推的品項，放在方案表的「主推品項方案」區。取消「主推」就會移到下面的體驗區。按住 ⠿ 拖曳調整順序。<b>New!</b> 會加紅字並整列淡藍底。</div>
@@ -160,10 +160,14 @@ var FL=[];G.forEach(function(g,gi){(g.options||[]).forEach(function(o){FL.push({
 function stdLine(g,i){var fs=FL.filter(function(f){return f.gi===i;});return {id:'std'+i,std:true,on:false,th:g.threshold,lim:'',sel:fs.length===1?fs[0].label:'',text:''};}
 function giftText(l){return l.sel==='__c'?(l.text||''):(l.sel||'');}
 
+var OWN=['團購行銷部-李依潔(Jessie)','團購行銷部-王佩晴(Pei)','團購行銷部-馬詩涵(馬馬)'];
+var EKEY='nisoro-proposal-emails';
+function emails(){try{return JSON.parse(localStorage.getItem(EKEY)||'{}')||{};}catch(e){return {};}}
+function saveEmail(name,v){if(OWN.indexOf(name)<0)return;var m=emails();m[name]=v;try{localStorage.setItem(EKEY,JSON.stringify(m));}catch(e){}}
 var S;
 function fresh(){
  var today=new Date();
- S={kol:'',start:'',end:'',pdate:iso(today),company:DATA.company,owner:'',email:'',
+ S={kol:'',start:'',end:'',pdate:iso(today),company:DATA.company,owner:'',ownerCustom:false,email:'',
     order:P.map(function(p){return p.id;}),prods:{},combos:{},extra:[],glines:[],notes:[],fname:'',fnameManual:false,foot:true};
  P.forEach(function(p){S.prods[p.id]={on:true,main:DATA.defaultMain.indexOf(p.id)>=0,isNew:DATA.newFlags.indexOf(p.id)>=0,exp:DATA.expiry[p.id]||''};});
  S.glines=G.map(stdLine);
@@ -171,7 +175,8 @@ function fresh(){
 function load(){
  fresh();
  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){
-   ['kol','start','end','pdate','company','owner','email','fname','fnameManual','foot'].forEach(function(k){if(s[k]!==undefined)S[k]=s[k];});
+   ['kol','start','end','pdate','company','owner','ownerCustom','email','fname','fnameManual','foot'].forEach(function(k){if(s[k]!==undefined)S[k]=s[k];});
+   if(S.owner&&!S.ownerCustom&&OWN.indexOf(S.owner)<0)S.ownerCustom=true;
    Object.keys(S.prods).forEach(function(id){if(s.prods&&s.prods[id]){var e=S.prods[id].exp;Object.assign(S.prods[id],s.prods[id]);S.prods[id].exp=e;}});
    if(s.order){var o=s.order.filter(function(id){return pById[id];});P.forEach(function(p){if(o.indexOf(p.id)<0)o.push(p.id);});S.order=o;}
    if(s.combos)S.combos=s.combos;if(s.extra)S.extra=s.extra;if(s.notes)S.notes=s.notes;
@@ -207,7 +212,7 @@ function buildForm(){
  renderGL();
 }
 function syncForm(){
- $('kol').value=S.kol;$('start').value=S.start;$('end').value=S.end;$('pdate').value=S.pdate;$('company').value=S.company;$('owner').value=S.owner;$('email').value=S.email;$('fname').value=S.fname;$('foot').checked=S.foot;
+ $('kol').value=S.kol;$('start').value=S.start;$('end').value=S.end;$('pdate').value=S.pdate;$('company').value=S.company;$('owner').value=S.owner;$('ownerSel').value=S.ownerCustom?'__c':(S.owner||'');$('owner').style.display=S.ownerCustom?'':'none';$('email').value=S.email;$('fname').value=S.fname;$('foot').checked=S.foot;
  document.querySelectorAll('.prow[data-id]').forEach(function(r){var s=S.prods[r.dataset.id];r.querySelector('.pOn').checked=s.on;r.querySelector('.pMain').checked=s.main;r.querySelector('.pNew').checked=s.isNew;r.querySelector('.pExp').value=s.exp;});
  syncCombos();renderX();renderN();renderGL();
 }
@@ -321,7 +326,7 @@ function checks(){
  if(!S.kol)m.push('還沒填團主名稱');
  if(!S.start||!S.end)m.push('還沒選開團日期');
  else if(parse(S.end)<parse(S.start))m.push('結束日期早於開始日期');
- if(!S.owner||!S.email)m.push('提案負責／Email 還沒填');
+ if(!S.owner||!S.email)m.push('提案負責／Email 還沒填'+(S.ownerCustom&&!S.owner?'（自填欄是空的）':''));
  var ps=pickedProducts();
  if(!ps.length)m.push('還沒勾任何單品項');
  if(ps.length&&!ps.some(function(p){return S.prods[p.id].main;}))m.push('沒有勾任何主推品項');
@@ -346,7 +351,8 @@ function render(){
 
 // ── 事件 ──
 function bind(){
- ['kol','start','end','pdate','company','owner','email'].forEach(function(k){$(k).addEventListener('input',function(){S[k]=this.value;render();});});
+ ['kol','start','end','pdate','company','owner','email'].forEach(function(k){$(k).addEventListener('input',function(){S[k]=this.value;if(k==='email'&&!S.ownerCustom)saveEmail(S.owner,this.value);render();});});
+ $('ownerSel').addEventListener('change',function(){if(this.value==='__c'){S.ownerCustom=true;S.owner='';S.email='';}else{S.ownerCustom=false;S.owner=this.value;S.email=emails()[this.value]||'';}$('email').value=S.email;$('owner').value=S.owner;$('owner').style.display=S.ownerCustom?'':'none';if(S.ownerCustom)$('owner').focus();render();});
  $('fname').addEventListener('input',function(){S.fname=this.value;S.fnameManual=true;render();});
  $('foot').addEventListener('change',function(){S.foot=this.checked;render();});
  var pin=function(ev){var r=ev.target.closest('.prow[data-id]');if(!r)return;var s=S.prods[r.dataset.id],t=ev.target;
@@ -377,7 +383,7 @@ function bind(){
  $('nlist').addEventListener('input',function(ev){var r=ev.target.closest('.blk[data-i]');if(!r)return;var n=S.notes[r.dataset.i],c=ev.target.classList;
   if(c.contains('nTitle'))n.title=ev.target.value;if(c.contains('nRed'))n.red=ev.target.value;if(c.contains('nBody'))n.body=ev.target.value;render();});
  $('nlist').addEventListener('click',function(ev){if(ev.target.classList.contains('nDel')){ev.preventDefault();S.notes.splice(ev.target.closest('.blk').dataset.i,1);renderN();render();}});
- $('reset').onclick=function(){if(!confirm('要清除所有已勾選與輸入的內容嗎？（提案負責、Email 會保留）'))return;var o=S.owner,e=S.email;fresh();S.owner=o;S.email=e;syncForm();render();};
+ $('reset').onclick=function(){if(!confirm('要清除所有已勾選與輸入的內容嗎？（提案負責、Email 會保留）'))return;var o=S.owner,oc=S.ownerCustom,e=S.email;fresh();S.owner=o;S.ownerCustom=oc;S.email=e;syncForm();render();};
  $('print').onclick=function(){var ps=pickedProducts(),n=expDays();
   var list=ps.map(function(p){return '・'+p.name+'：'+(S.prods[p.id].exp||'（空白）');}).join('\n');
   if(ps.length&&!confirm('請再確認一次效期（資料更新日 '+slash(DATA.expiryUpdated)+(n>30?'，已超過 30 天！':'')+'）：\n\n'+list+'\n\n都是最新的嗎？\n\n輸出檔名：'+(S.fname||autoName())+'.pdf\n按「確定」繼續輸出。'))return;
