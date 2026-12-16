@@ -143,7 +143,14 @@ table.t.gt td.lm{color:var(--red);font-weight:700}
   <div id="checks"></div>
   <button class="primary" id="dl" type="button">⬇ 一鍵下載 PDF</button>
   <div class="hint">按一下直接下載，檔名自動是上面的檔名。文字是圖片，不能選取複製。</div>
-  <button id="print" type="button" style="width:100%;margin-top:4px">🖨 列印／另存 PDF（文字可選取複製；目的地選「另存為 PDF」）</button>
+  <div id="nas" class="blk" style="margin-top:10px"><b style="font-size:13px">💾 直接存到 NAS（限 Chrome／Edge）</b>
+   <div class="hint" id="nasHint">第一次先選 NAS 的「01_開團提案」資料夾（在選擇視窗裡找：團購部 → 外部KOL開團資料 → 01_開團提案，按「選擇」）。之後瀏覽器會記住，按「存到 NAS」就會自動存進該 KOL 的資料夾最外層。電腦要先連上 NAS。</div>
+   <div class="btns"><button type="button" id="nasPick">選擇／更換 NAS 資料夾</button><button type="button" id="nasConn" style="display:none">連線並載入資料夾清單</button></div>
+   <div class="hint" id="nasState"></div>
+   <div id="nasKolBox" style="display:none"><label>存進哪位 KOL 的資料夾</label><input type="text" id="nasFilter" placeholder="輸入文字篩選，例：泰辣"><select id="nasSel" style="margin-top:4px"></select></div>
+   <button class="primary" id="nasSave" type="button" style="background:#2e8b57;border-color:#2e8b57">💾 存到 NAS</button>
+   <div id="nasMsg" style="margin-top:6px;font-size:12px;line-height:1.6;word-break:break-all"></div></div>
+  <button id="print" type="button" style="width:100%;margin-top:8px">🖨 列印／另存 PDF（文字可選取複製；目的地選「另存為 PDF」）</button>
  </aside>
  <main id="preview"><div class="sheet" id="sheet"></div></main>
 </div>
@@ -362,13 +369,14 @@ function checks(){
  document.querySelectorAll('.prow[data-id]').forEach(function(r){var s=S.prods[r.dataset.id];r.querySelector('.pExp').classList.toggle('warn-exp',s.on&&!s.exp);});
 }
 var FIT=1;
+var nasSync=function(){};
 function render(){
  if(!S.fnameManual){S.fname=autoName();$('fname').value=S.fname;}
  var d=parse(S.start),e=parse(S.end);
  $('dayhint').textContent=(d&&e&&e>=d)?'→ '+range():'';
  var sh=$('sheet');sh.classList.toggle('nologo',S.logo===false);sh.style.removeProperty('--fit');sh.innerHTML=sheetHTML();
  var avail=273/25.4*96,hh=sh.scrollHeight;FIT=hh>avail?Math.max(.55,(avail/hh)*.97):1;sh.style.setProperty('--fit',FIT.toFixed(3));
- expBar();checks();save();
+ expBar();checks();save();nasSync();
 }
 
 // ── 事件 ──
@@ -423,6 +431,75 @@ function bind(){
  }
  $('dl').onclick=function(){if(!okToOut())return;var b=this,t=b.textContent;b.disabled=true;b.textContent='產生中…請稍等';render();
   makePdf().then(function(pdf){pdf.save((S.fname||autoName())+'.pdf');}).catch(function(e){alert('一鍵下載失敗，請改用下方「列印／另存 PDF」。\n（'+e+'）');}).then(function(){b.disabled=false;b.textContent=t;});};
+ // ── 存到 NAS（File System Access API，只有 Chrome／Edge 有）──
+ var NAS={root:null,list:[],sel:'',filter:'',forKol:null},MKEY='nisoro-proposal-nasmap';
+ var idb=function(mode,fn){return new Promise(function(res,rej){var r=indexedDB.open('nisoro-proposal',1);r.onupgradeneeded=function(){r.result.createObjectStore('h');};r.onerror=function(){rej(r.error);};r.onsuccess=function(){try{var tx=r.result.transaction('h',mode),q=fn(tx.objectStore('h'));tx.oncomplete=function(){res(q&&q.result);};tx.onerror=function(){rej(tx.error);};}catch(e){rej(e);}};});};
+ var nmsg=function(t,bad){var e=$('nasMsg');e.textContent=t;e.style.color=bad?'#b00020':'#256029';};
+ var safeName=function(n){return String(n).replace(/[\\\/:*?"<>|]/g,'_').trim();};
+ var isCat=function(n){return /^0\d/.test(n);};
+ async function nasScan(root){
+  var out=[];
+  for await(var ent of root.entries()){var name=ent[0],h=ent[1];if(h.kind!=='directory')continue;
+   if(isCat(name)){for await(var e2 of h.entries()){if(e2[1].kind==='directory')out.push({label:name+'/'+e2[0],name:e2[0],dir:h});}}
+   else out.push({label:name,name:name,dir:root});}
+  out.sort(function(a,b){return a.label.localeCompare(b.label,'zh-Hant');});
+  return out;}
+ function nasMap(){try{return JSON.parse(localStorage.getItem(MKEY)||'{}')||{};}catch(e){return {};}}
+ function nasAuto(){var k=(S.kol||'').trim().toLowerCase();if(!k)return '';
+  var m=nasMap()[S.kol];if(m&&NAS.list.some(function(l){return l.label===m;}))return m;
+  var a=NAS.list.filter(function(l){return l.name.toLowerCase().indexOf(k)===0;});
+  if(!a.length)a=NAS.list.filter(function(l){return l.name.toLowerCase().indexOf(k)>=0;});
+  return a.length===1?a[0].label:'';}
+ function nasRenderSel(){
+  var f=NAS.filter.trim().toLowerCase(),h='<option value="">— 請選擇 KOL 資料夾 —</option>';
+  if(S.kol)h+='<option value="__new"'+(NAS.sel==='__new'?' selected':'')+'>＋ 新建資料夾「'+esc(safeName(S.kol))+'」（放在 01_開團提案 最外層）</option>';
+  NAS.list.forEach(function(l){if(f&&l.label.toLowerCase().indexOf(f)<0&&l.label!==NAS.sel)return;h+='<option value="'+esc(l.label)+'"'+(NAS.sel===l.label?' selected':'')+'>'+esc(l.label)+'</option>';});
+  $('nasSel').innerHTML=h;}
+ nasSync=function(){if(!NAS.list.length)return;if(NAS.forKol!==S.kol){NAS.forKol=S.kol;NAS.sel=nasAuto();nasRenderSel();}};
+ async function nasPerm(ask){var o={mode:'readwrite'};if((await NAS.root.queryPermission(o))==='granted')return true;if(!ask)return false;return (await NAS.root.requestPermission(o))==='granted';}
+ async function nasLoad(){
+  nmsg('讀取資料夾清單中…');
+  try{NAS.list=await nasScan(NAS.root);}catch(e){NAS.list=[];nmsg('讀取失敗，請確認 NAS 已連線：'+e,true);return false;}
+  NAS.forKol=S.kol;NAS.sel=nasAuto();nasRenderSel();
+  $('nasKolBox').style.display='';$('nasConn').style.display='none';
+  $('nasState').textContent='已連線：「'+NAS.root.name+'」，找到 '+NAS.list.length+' 個 KOL 資料夾。';nmsg('');return true;}
+ async function nasInit(){
+  if(!window.showDirectoryPicker){$('nasHint').textContent='這個瀏覽器不支援直接存 NAS，請改用 Chrome 或 Edge；或用上面的「一鍵下載」，再自己拖進 NAS 資料夾。';$('nasPick').style.display='none';$('nasSave').style.display='none';return;}
+  var saved=null;try{saved=await idb('readonly',function(st){return st.get('root');});}catch(e){}
+  if(!NAS.root)NAS.root=saved||null;
+  if(!NAS.root){$('nasState').textContent='尚未選擇 NAS 資料夾。';return;}
+  var ok=false;try{ok=await nasPerm(false);}catch(e){}
+  if(ok)await nasLoad();else{$('nasState').textContent='已記住資料夾「'+NAS.root.name+'」。要存檔前請按「連線並載入資料夾清單」，瀏覽器會問你是否允許。';$('nasConn').style.display='';}}
+ $('nasPick').onclick=async function(){
+  try{var h=await window.showDirectoryPicker({mode:'readwrite',id:'nisoro-nas'});
+   if(h.name.indexOf('開團提案')<0&&!confirm('你選的是「'+h.name+'」，不是「01_開團提案」。確定要用這個資料夾嗎？'))return;
+   NAS.root=h;try{await idb('readwrite',function(st){return st.put(h,'root');});}catch(e){}
+   await nasLoad();}catch(e){if(e&&e.name!=='AbortError')nmsg('選擇資料夾失敗：'+e,true);}};
+ $('nasConn').onclick=async function(){try{if(!(await nasPerm(true))){nmsg('沒有取得存取權限，請按「允許」。',true);return;}await nasLoad();}catch(e){nmsg('連線失敗，請確認 NAS 已連線：'+e,true);}};
+ $('nasFilter').addEventListener('input',function(){NAS.filter=this.value;nasRenderSel();});
+ $('nasSel').addEventListener('change',function(){NAS.sel=this.value;if(S.kol&&this.value&&this.value!=='__new'){var m=nasMap();m[S.kol]=this.value;try{localStorage.setItem(MKEY,JSON.stringify(m));}catch(e){}}});
+ $('nasSave').onclick=async function(){
+  var b=this;
+  if(!NAS.root){nmsg('請先按「選擇／更換 NAS 資料夾」。',true);return;}
+  try{if(!(await nasPerm(true))){nmsg('沒有取得存取權限，請按「允許」。',true);return;}}catch(e){nmsg('無法存取資料夾：'+e,true);return;}
+  if(!NAS.list.length&&!(await nasLoad()))return;
+  if(!NAS.sel){nmsg('請先選要存進哪位 KOL 的資料夾。',true);return;}
+  if(NAS.sel==='__new'&&!safeName(S.kol||'')){nmsg('請先填團主名稱。',true);return;}
+  if(!okToOut())return;
+  var t=b.textContent;b.disabled=true;b.textContent='產生並儲存中…請稍等';nmsg('');render();
+  try{
+   var pdf=await makePdf(),blob=pdf.output('blob'),dir,where;
+   if(NAS.sel==='__new'){where=safeName(S.kol);dir=await NAS.root.getDirectoryHandle(where,{create:true});}
+   else{var it=NAS.list.filter(function(l){return l.label===NAS.sel;})[0];where=it.label;dir=await it.dir.getDirectoryHandle(it.name);}
+   var fn=safeName(S.fname||autoName())+'.pdf',ex=true;
+   try{await dir.getFileHandle(fn);}catch(e){ex=false;}
+   if(ex&&!confirm('「'+where+'」裡已經有「'+fn+'」，要覆蓋嗎？')){nmsg('已取消，沒有覆蓋。');}
+   else{var fh=await dir.getFileHandle(fn,{create:true}),w=await fh.createWritable();await w.write(blob);await w.close();nmsg('✅ 已存到：'+where+'/'+fn);
+    if(NAS.sel==='__new'){await nasLoad();}}
+  }catch(e){nmsg('儲存失敗，請確認 NAS 已連線、資料夾有寫入權限：'+e,true);}
+  b.disabled=false;b.textContent=t;};
+ nasInit();
+
 }
 load();buildForm();syncForm();bind();render();
 })();
