@@ -141,11 +141,15 @@ table.t.gt td.lm{color:var(--red);font-weight:700}
   <label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px"><input type="checkbox" id="logo" checked>在方案背景加上 NISORO LOGO 浮水印</label>
   <label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px"><input type="checkbox" id="foot" checked>體驗區表格下方顯示「僅單盒體驗價」說明小字</label>
   <div id="checks"></div>
-  <button class="primary" id="print" type="button">🖨 輸出 PDF（按下後，目的地選「另存為 PDF」）</button>
+  <button class="primary" id="dl" type="button">⬇ 一鍵下載 PDF</button>
+  <div class="hint">按一下直接下載，檔名自動是上面的檔名。文字是圖片，不能選取複製。</div>
+  <button id="print" type="button" style="width:100%;margin-top:4px">🖨 列印／另存 PDF（文字可選取複製；目的地選「另存為 PDF」）</button>
  </aside>
  <main id="preview"><div class="sheet" id="sheet"></div></main>
 </div>
 
+<script src="vendor/html2canvas.min.js"></script>
+<script src="vendor/jspdf.umd.min.js"></script>
 <script>
 var DATA=/*__DATA__*/null;
 (function(){
@@ -403,10 +407,22 @@ function bind(){
   if(c.contains('nTitle'))n.title=ev.target.value;if(c.contains('nRed'))n.red=ev.target.value;if(c.contains('nBody'))n.body=ev.target.value;render();});
  $('nlist').addEventListener('click',function(ev){if(ev.target.classList.contains('nDel')){ev.preventDefault();S.notes.splice(ev.target.closest('.blk').dataset.i,1);renderN();render();}});
  $('reset').onclick=function(){if(!confirm('要清除所有已勾選與輸入的內容嗎？（提案負責、Email 會保留）'))return;var o=S.owner,oc=S.ownerCustom,e=S.email;fresh();S.owner=o;S.ownerCustom=oc;S.email=e;syncForm();render();};
- $('print').onclick=function(){var ps=pickedProducts(),n=expDays();
+ function okToOut(){var ps=pickedProducts(),n=expDays();
   var list=ps.map(function(p){return '・'+p.name+'：'+(S.prods[p.id].exp||'（空白）');}).join('\n');
-  if(ps.length&&!confirm('請再確認一次效期（資料更新日 '+slash(DATA.expiryUpdated)+(n>30?'，已超過 30 天！':'')+'）：\n\n'+list+'\n\n都是最新的嗎？\n\n輸出檔名：'+(S.fname||autoName())+'.pdf\n按「確定」繼續輸出。'))return;
+  return !(ps.length&&!confirm('請再確認一次效期（資料更新日 '+slash(DATA.expiryUpdated)+(n>30?'，已超過 30 天！':'')+'）：\n\n'+list+'\n\n都是最新的嗎？\n\n輸出檔名：'+(S.fname||autoName())+'.pdf\n按「確定」繼續輸出。'));}
+ $('print').onclick=function(){if(!okToOut())return;
   var t=document.title;document.title=S.fname||autoName();render();window.print();setTimeout(function(){document.title=t;},800);};
+ function makePdf(){
+  return html2canvas($('sheet'),{scale:3,backgroundColor:'#ffffff',useCORS:true,logging:false,scrollX:0,scrollY:-window.scrollY,
+   onclone:function(doc){var c=doc.getElementById('sheet');c.style.boxShadow='none';c.style.width='186mm';c.style.minHeight='268mm';c.style.zoom='1';var i=c.querySelector('.sheet-in');if(i)i.style.padding='0 4px';}
+  }).then(function(cv){
+   var J=window.jspdf.jsPDF,pdf=new J({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+   var W=186,H=cv.height/cv.width*W,maxH=273;if(H>maxH){W=W*maxH/H;H=maxH;}
+   pdf.addImage(cv.toDataURL('image/jpeg',.95),'JPEG',(210-W)/2,12,W,H,undefined,'FAST');
+   return pdf;});
+ }
+ $('dl').onclick=function(){if(!okToOut())return;var b=this,t=b.textContent;b.disabled=true;b.textContent='產生中…請稍等';render();
+  makePdf().then(function(pdf){pdf.save((S.fname||autoName())+'.pdf');}).catch(function(e){alert('一鍵下載失敗，請改用下方「列印／另存 PDF」。\n（'+e+'）');}).then(function(){b.disabled=false;b.textContent=t;});};
 }
 load();buildForm();syncForm();bind();render();
 })();
