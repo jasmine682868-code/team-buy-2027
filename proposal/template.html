@@ -42,6 +42,9 @@ button.primary:hover{background:#2459bd}
 .blk .x{float:right;font-size:11px}
 #preview{flex:1;min-width:0;display:flex;justify-content:center}
 .sheet{width:186mm;min-height:150mm;background:#fff;padding:0;box-shadow:0 1px 6px rgba(0,0,0,.2);font-size:11px;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet{position:relative;isolation:isolate}
+.sheet::before{content:'';position:absolute;left:0;right:0;top:0;bottom:0;z-index:-1;background:url(/*__LOGO__*/) center 48%/72% auto no-repeat;opacity:.09;pointer-events:none}
+.sheet.nologo::before{display:none}
 .sheet-in{padding:8mm 6mm}
 .ttl{text-align:center;font-weight:700;font-size:17px;margin:2px 0 12px}
 table.hdr{width:100%;border-collapse:collapse;margin-bottom:12px}
@@ -68,7 +71,7 @@ tr.act td{background:var(--act)}
   #form{display:none!important}
   #app{display:block;padding:0;max-width:none}
   #preview{display:block}
-  .sheet{box-shadow:none;width:auto;zoom:var(--fit,1)}
+  .sheet{box-shadow:none;width:auto;zoom:var(--fit,1);min-height:calc(268mm / var(--fit,1))}
   .sheet-in{padding:0 4px}
 }
 @media (max-width:1000px){#app{flex-direction:column}#form{width:100%;position:static;max-height:none}.sheet{width:100%}}
@@ -80,6 +83,9 @@ tr.act td{background:var(--act)}
   <div style="font-size:12px;margin-bottom:6px"><a href="index.html">← 回 2027 團購價目表</a></div>
   <h1>📄 開團方案產生器</h1>
   <div class="sub">價格自動帶入「2027 團購價目表」（資料更新：<span id="upd"></span>）。勾一勾 → 右邊即時預覽 → 按「輸出 PDF」。</div>
+
+  <div class="btns" style="margin:4px 0 0"><button type="button" id="reset" style="background:#fff0f0;border-color:#e3a5a5;color:#b00020;font-weight:700">🗑 清除全部，重新開始</button></div>
+  <div class="hint">瀏覽器會記住你上次填的內容；開新的一檔前，先按這顆清掉（提案負責、Email 會保留）。</div>
 
   <h2>① 基本資料</h2>
   <label>團主名稱</label><input type="text" id="kol" placeholder="例：漢克">
@@ -123,10 +129,10 @@ tr.act td{background:var(--act)}
   <h2>⑥ 輸出</h2>
   <label>檔名（存成 PDF 時的預設檔名）</label><input type="text" id="fname">
   <div class="hint">格式固定：團主_NISORO開團方案_開團年月（例：泰辣_NISORO開團方案_202701），會跟著團主和開團日期自動變。要自己改也可以，檔名最後請保留 6 碼年月。</div>
+  <label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px"><input type="checkbox" id="logo" checked>在方案背景加上 NISORO LOGO 浮水印</label>
   <label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px"><input type="checkbox" id="foot" checked>體驗區表格下方顯示「僅單盒體驗價」說明小字</label>
   <div id="checks"></div>
   <button class="primary" id="print" type="button">🖨 輸出 PDF（按下後，目的地選「另存為 PDF」）</button>
-  <div class="btns" style="margin-top:8px"><button type="button" id="reset">清除全部，重新開始</button></div>
  </aside>
  <main id="preview"><div class="sheet" id="sheet"></div></main>
 </div>
@@ -168,14 +174,14 @@ var S;
 function fresh(){
  var today=new Date();
  S={kol:'',start:'',end:'',pdate:iso(today),company:DATA.company,owner:'',ownerCustom:false,email:'',
-    order:P.map(function(p){return p.id;}),prods:{},combos:{},extra:[],glines:[],notes:[],fname:'',fnameManual:false,foot:true};
- P.forEach(function(p){S.prods[p.id]={on:true,main:DATA.defaultMain.indexOf(p.id)>=0,isNew:DATA.newFlags.indexOf(p.id)>=0,exp:DATA.expiry[p.id]||''};});
+    order:P.map(function(p){return p.id;}),prods:{},combos:{},extra:[],glines:[],notes:[],fname:'',fnameManual:false,foot:true,logo:true};
+ P.forEach(function(p){S.prods[p.id]={on:true,main:DATA.defaultMain.indexOf(p.id)>=0,isNew:false,exp:DATA.expiry[p.id]||''};});
  S.glines=G.map(stdLine);
 }
 function load(){
  fresh();
  try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){
-   ['kol','start','end','pdate','company','owner','ownerCustom','email','fname','fnameManual','foot'].forEach(function(k){if(s[k]!==undefined)S[k]=s[k];});
+   ['kol','start','end','pdate','company','owner','ownerCustom','email','fname','fnameManual','foot','logo'].forEach(function(k){if(s[k]!==undefined)S[k]=s[k];});
    if(S.owner&&!S.ownerCustom&&OWN.indexOf(S.owner)<0)S.ownerCustom=true;
    Object.keys(S.prods).forEach(function(id){if(s.prods&&s.prods[id]){var e=S.prods[id].exp;Object.assign(S.prods[id],s.prods[id]);S.prods[id].exp=e;}});
    if(s.order){var o=s.order.filter(function(id){return pById[id];});P.forEach(function(p){if(o.indexOf(p.id)<0)o.push(p.id);});S.order=o;}
@@ -212,7 +218,7 @@ function buildForm(){
  renderGL();
 }
 function syncForm(){
- $('kol').value=S.kol;$('start').value=S.start;$('end').value=S.end;$('pdate').value=S.pdate;$('company').value=S.company;$('owner').value=S.owner;$('ownerSel').value=S.ownerCustom?'__c':(S.owner||'');$('owner').style.display=S.ownerCustom?'':'none';$('email').value=S.email;$('fname').value=S.fname;$('foot').checked=S.foot;
+ $('kol').value=S.kol;$('start').value=S.start;$('end').value=S.end;$('pdate').value=S.pdate;$('company').value=S.company;$('owner').value=S.owner;$('ownerSel').value=S.ownerCustom?'__c':(S.owner||'');$('owner').style.display=S.ownerCustom?'':'none';$('email').value=S.email;$('fname').value=S.fname;$('foot').checked=S.foot;$('logo').checked=S.logo!==false;
  document.querySelectorAll('.prow[data-id]').forEach(function(r){var s=S.prods[r.dataset.id];r.querySelector('.pOn').checked=s.on;r.querySelector('.pMain').checked=s.main;r.querySelector('.pNew').checked=s.isNew;r.querySelector('.pExp').value=s.exp;});
  syncCombos();renderX();renderN();renderGL();
 }
@@ -344,7 +350,7 @@ function render(){
  if(!S.fnameManual){S.fname=autoName();$('fname').value=S.fname;}
  var d=parse(S.start),e=parse(S.end);
  $('dayhint').textContent=(d&&e&&e>=d)?'→ '+range():'';
- var sh=$('sheet');sh.style.removeProperty('--fit');sh.innerHTML=sheetHTML();
+ var sh=$('sheet');sh.classList.toggle('nologo',S.logo===false);sh.style.removeProperty('--fit');sh.innerHTML=sheetHTML();
  var avail=273/25.4*96,hh=sh.scrollHeight;sh.style.setProperty('--fit',hh>avail?Math.max(.55,(avail/hh)*.97).toFixed(3):'1');
  expBar();checks();save();
 }
@@ -355,6 +361,7 @@ function bind(){
  $('ownerSel').addEventListener('change',function(){if(this.value==='__c'){S.ownerCustom=true;S.owner='';S.email='';}else{S.ownerCustom=false;S.owner=this.value;S.email=emails()[this.value]||'';}$('email').value=S.email;$('owner').value=S.owner;$('owner').style.display=S.ownerCustom?'':'none';if(S.ownerCustom)$('owner').focus();render();});
  $('fname').addEventListener('input',function(){S.fname=this.value;S.fnameManual=true;render();});
  $('foot').addEventListener('change',function(){S.foot=this.checked;render();});
+ $('logo').addEventListener('change',function(){S.logo=this.checked;render();});
  var pin=function(ev){var r=ev.target.closest('.prow[data-id]');if(!r)return;var s=S.prods[r.dataset.id],t=ev.target;
   if(t.classList.contains('pOn'))s.on=t.checked;if(t.classList.contains('pMain')){s.main=t.checked;if(t.checked)s.on=true;buildForm();syncForm();render();return;}
   if(t.classList.contains('pNew'))s.isNew=t.checked;if(t.classList.contains('pExp'))s.exp=t.value;render();};

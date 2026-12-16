@@ -27,5 +27,6 @@ const data = {
 const tpl = readFileSync('proposal/template.html', 'utf8');
 if (!tpl.includes('/*__DATA__*/null')) throw new Error('proposal/template.html 缺少 /*__DATA__*/null 標記');
 mkdirSync('dist', { recursive: true });
-writeFileSync('dist/proposal.html', tpl.replace('/*__DATA__*/null', JSON.stringify(data)));
+const logo = 'data:image/png;base64,' + readFileSync('proposal/logo.png').toString('base64');
+writeFileSync('dist/proposal.html', tpl.replace('/*__DATA__*/null', JSON.stringify(data)).replace('/*__LOGO__*/', logo));
 console.log(`已產生 dist/proposal.html（單品 ${data.products.length} 個、組合 ${data.combos.length} 個）`);
