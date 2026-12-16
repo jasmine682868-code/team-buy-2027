@@ -55,15 +55,20 @@ table.t{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:6px
 table.t th,table.t td{border:1px solid #000;padding:2px 3px;text-align:center;vertical-align:middle;font-size:10.5px;line-height:1.35}
 table.t th{font-weight:700}
 th.y{background:var(--y)}th.b{background:var(--b)}th.g{background:var(--g)}th.gr{background:var(--gr)}
+tr.zb td{background:rgba(0,0,0,.04)}
 tr.new td{background:var(--new)}
 tr.act td{background:var(--act)}
 .zh{color:var(--red);font-size:10px;display:block}
+.tg{display:inline-block;font-size:8px;line-height:1;padding:2px 4px;border-radius:3px;background:#C55A11;color:#fff;margin-right:5px;vertical-align:1px;font-weight:700}
+table.t.gt td.l{text-align:left;padding-left:8px}
+table.t.gt td.lm{color:var(--red);font-weight:700}
 .nw{color:var(--red);font-weight:700;margin-right:6px}
 .foot{font-size:9px;color:#666;margin:2px 0 8px}
 .notes{margin-top:10px}
 .notes .h{font-weight:700;font-size:12px;margin-bottom:6px}
 .nb{color:#333;font-size:10.5px;line-height:1.8;margin-bottom:10px;white-space:pre-wrap}.nb .nt{display:block;font-weight:700;color:#111;font-size:11px;border-left:3px solid #8aa0c8;padding-left:6px;margin-bottom:2px}
 .nb .r{color:var(--red)}
+.nb .nt.plain{border-left:0;padding-left:0}
 .empty{padding:40px;text-align:center;color:#999}
 @page{size:A4;margin:12mm}
 @media print{
@@ -276,28 +281,28 @@ function sheetHTML(){
     '<tr><td></td><td class="lnk">'+esc(S.email)+'</td></tr></table>';
  var pm=ps.filter(function(p){return S.prods[p.id].main;}),pt=ps.filter(function(p){return !S.prods[p.id].main;});
  var cell=function(p,q){var pr=p.tiers[q];if(!pr)return '<td>—</td>';var o=p.official*Number(q);return '<td>'+fmt(pr)+'<span class="zh">'+zhe(pr,o)+'</span></td>';};
- var nm=function(p,s){return '<td>'+(s.isNew?'<span class="nw">New!</span>':'')+esc(p.name)+'</td><td>'+esc(p.spec)+'</td><td>'+fmt(p.official)+'</td>';};
+ var nm=function(p,s,tag){return '<td>'+(tag?'<span class="tg">主推</span>':'')+(s.isNew?'<span class="nw">New!</span>':'')+esc(p.name)+'</td><td>'+esc(p.spec)+'</td><td>'+fmt(p.official)+'</td>';};
  if(pm.length){
   h+='<div class="sec">主推品項方案(保健品)</div><table class="t"><colgroup><col style="width:30%"><col style="width:10%"><col style="width:9%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:9.5%"></colgroup>'+
    '<tr><th rowspan="2" class="y">項目</th><th rowspan="2" class="y">規格</th><th rowspan="2" class="y">原價</th><th colspan="3" class="b">團購價</th><th rowspan="2" class="g">效期</th></tr>'+
    '<tr><th class="gr">單盒</th><th class="gr">3盒組</th><th class="gr">5盒組</th></tr>';
-  pm.forEach(function(p){var s=S.prods[p.id];
-   h+='<tr'+(s.isNew?' class="new"':'')+'>'+nm(p,s)+cell(p,'1')+cell(p,'3')+cell(p,'5')+'<td>'+esc(s.exp)+'</td></tr>';});
+  pm.forEach(function(p,i){var s=S.prods[p.id];
+   h+='<tr'+(s.isNew?' class="new"':(i%2?' class="zb"':''))+'>'+nm(p,s,true)+cell(p,'1')+cell(p,'3')+cell(p,'5')+'<td>'+esc(s.exp)+'</td></tr>';});
   h+='</table>';
  }
  if(pt.length){
   h+='<div class="sec">全品項體驗區(保健品・單盒體驗價)</div><table class="t"><colgroup><col style="width:30%"><col style="width:10%"><col style="width:9%"><col style="width:34.5%"><col style="width:9.5%"></colgroup>'+
    '<tr><th class="y">項目</th><th class="y">規格</th><th class="y">原價</th><th class="b">團購價(單盒體驗價)</th><th class="g">效期</th></tr>';
-  pt.forEach(function(p){var s=S.prods[p.id];
-   h+='<tr'+(s.isNew?' class="new"':'')+'>'+nm(p,s)+cell(p,'1')+'<td>'+esc(s.exp)+'</td></tr>';});
+  pt.forEach(function(p,i){var s=S.prods[p.id];
+   h+='<tr'+(s.isNew?' class="new"':(i%2?' class="zb"':''))+'>'+nm(p,s)+cell(p,'1')+'<td>'+esc(s.exp)+'</td></tr>';});
   h+='</table>';
   if(S.foot)h+='<div class="foot">※ 體驗區品項僅提供單盒體驗價；3盒組、5盒組為團主主推品項限定。</div>';
  }
  if(cs.length||S.extra.length){
   h+='<div class="sec">組合方案(保健品)</div><table class="t"><colgroup><col style="width:30%"><col style="width:10%"><col style="width:9%"><col style="width:34.5%"><col style="width:9.5%"></colgroup>'+
    '<tr><th class="y">項目</th><th class="y">規格</th><th class="y">原價</th><th class="b">團購價</th><th class="g">效期</th></tr>';
-  cs.forEach(function(c){var orig=0;var names=c.items.map(function(it){var p=pById[it.id];orig+=p.official*it.qty;return esc(p.name)+' ('+esc(unitOf(p.spec))+')'+(it.qty>1?' ×'+it.qty:'');});
-   h+='<tr><td>'+names.join('<br>')+'</td><td>各1</td><td>'+fmt(orig)+'</td><td>'+fmt(c.price)+' <span class="red">'+zhe(c.price,orig)+'</span></td><td>/</td></tr>';});
+  cs.forEach(function(c,ci){var orig=0;var names=c.items.map(function(it){var p=pById[it.id];orig+=p.official*it.qty;return esc(p.name)+' ('+esc(unitOf(p.spec))+')'+(it.qty>1?' ×'+it.qty:'');});
+   h+='<tr'+(ci%2?' class="zb"':'')+'><td>'+names.join('<br>')+'</td><td>各1</td><td>'+fmt(orig)+'</td><td>'+fmt(c.price)+' <span class="red">'+zhe(c.price,orig)+'</span></td><td>/</td></tr>';});
   S.extra.forEach(function(x){if(!x.name&&!x.price)return;
    h+='<tr class="act"><td>'+esc(x.name)+(x.sub?'<br>'+esc(x.sub):'')+'</td><td>'+esc(x.spec)+'</td><td>'+(x.orig?fmt(x.orig):'')+'</td><td>'+(x.price?fmt(x.price)+(x.orig?' <span class="red">'+zhe(+x.price,+x.orig)+'</span>':''):'')+'</td><td>/</td></tr>';});
   h+='</table>';
@@ -306,9 +311,11 @@ function sheetHTML(){
  var nb='';
  var tiers=allTiers();
  if(tiers.length){
-  nb+='<div class="nb"><span class="nt">💛 團購滿額贈｜'+(tiers.length===3?'三階段':tiers.length+'階段')+'滿額贈：</span>'+tiers.map(function(t,i){return (i+1)+'. '+(t.th>0?'滿額$'+fmt(t.th)+'送 ':'下單就送 ')+esc(t.text)+(t.lim>0?'（限量 '+fmt(t.lim)+' 份，贈完為止）':'');}).join('\n')+'</div>';
+  var hasLim=tiers.some(function(t){return t.lim>0;});
+  nb+='<div class="nb"><span class="nt plain">團購滿額贈｜'+(tiers.length===3?'三階段':tiers.length+'階段')+'滿額贈</span><table class="t gt"><colgroup><col style="width:11%"><col style="width:19%"><col style="width:'+(hasLim?'52':'70')+'%">'+(hasLim?'<col style="width:18%">':'')+'</colgroup><tr><th class="y">階段</th><th class="y">滿額門檻</th><th class="y">贈品</th>'+(hasLim?'<th class="y">限量</th>':'')+'</tr>'+
+   tiers.map(function(t,i){return '<tr'+(i%2?' class="zb"':'')+'><td>第'+(i+1)+'階</td><td><b>'+(t.th>0?'滿 $'+fmt(t.th):'下單就送')+'</b></td><td class="l">'+esc(t.text)+'</td>'+(hasLim?'<td class="lm">'+(t.lim>0?'限量 '+fmt(t.lim)+' 份':'<span style="color:#999;font-weight:400">—</span>')+'</td>':'')+'</tr>';}).join('')+'</table>'+(hasLim?'<div class="foot" style="margin:2px 0 0">※ 限量贈品，贈完為止。</div>':'')+'</div>';
  }
- S.notes.forEach(function(n){if(!n.title&&!n.body)return;nb+='<div class="nb"><span class="nt">💛 '+esc(n.title)+(n.red?' <span class="r">'+esc(n.red)+'</span>':'')+'</span>'+esc(n.body)+'</div>';});
+ S.notes.forEach(function(n){if(!n.title&&!n.body)return;nb+='<div class="nb"><span class="nt plain">'+esc(n.title)+(n.red?' <span class="r">'+esc(n.red)+'</span>':'')+'</span>'+esc(n.body)+'</div>';});
  if(nb)h+='<div class="notes"><div class="h">合作備註</div>'+nb+'</div>';
  if(!ps.length&&!cs.length&&!S.extra.length&&!nb)h+='<div class="empty">← 從左邊勾選品項，這裡就會出現方案</div>';
  return h+'</div>';
@@ -346,12 +353,13 @@ function checks(){
  var el=$('checks');el.innerHTML=m.length?'<b>輸出前檢查：</b><br>'+m.map(function(x){return '・'+esc(x);}).join('<br>'):'';el.classList.toggle('on',m.length>0);
  document.querySelectorAll('.prow[data-id]').forEach(function(r){var s=S.prods[r.dataset.id];r.querySelector('.pExp').classList.toggle('warn-exp',s.on&&!s.exp);});
 }
+var FIT=1;
 function render(){
  if(!S.fnameManual){S.fname=autoName();$('fname').value=S.fname;}
  var d=parse(S.start),e=parse(S.end);
  $('dayhint').textContent=(d&&e&&e>=d)?'→ '+range():'';
  var sh=$('sheet');sh.classList.toggle('nologo',S.logo===false);sh.style.removeProperty('--fit');sh.innerHTML=sheetHTML();
- var avail=273/25.4*96,hh=sh.scrollHeight;sh.style.setProperty('--fit',hh>avail?Math.max(.55,(avail/hh)*.97).toFixed(3):'1');
+ var avail=273/25.4*96,hh=sh.scrollHeight;FIT=hh>avail?Math.max(.55,(avail/hh)*.97):1;sh.style.setProperty('--fit',FIT.toFixed(3));
  expBar();checks();save();
 }
 
