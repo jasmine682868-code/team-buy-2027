@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NISORO 開團方案產生器</title>
+<style>
+:root{--y:#FFF2CC;--b:#D9E1F2;--g:#E2EFDA;--gr:#E7E6E6;--new:#DDEBF7;--act:#FCE4D6;--note:#4472C4;--red:#ff0000;--link:#0563C1}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Microsoft JhengHei","微軟正黑體","PingFang TC","Heiti TC",sans-serif;background:#eef0f3;color:#222;font-size:14px}
+#app{display:flex;gap:18px;align-items:flex-start;padding:16px;max-width:1500px;margin:0 auto}
+#form{width:430px;flex:none;background:#fff;border-radius:10px;padding:16px 18px 24px;box-shadow:0 1px 4px rgba(0,0,0,.12);position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}
+#form h1{font-size:18px;margin:0 0 2px}
+#form .sub{color:#777;font-size:12px;margin-bottom:10px}
+#form h2{font-size:14px;margin:18px 0 6px;padding:5px 8px;background:#f3f4f6;border-left:4px solid #4472C4;border-radius:3px}
+#form label{display:block;font-size:12px;color:#555;margin:6px 0 2px}
+#form input[type=text],#form input[type=date],#form input[type=number],#form textarea,#form select{width:100%;padding:6px 8px;border:1px solid #cfd3da;border-radius:6px;font:inherit;font-size:13px}
+#form textarea{min-height:64px}
+.row2{display:flex;gap:8px}.row2>div{flex:1}
+.prow{display:grid;grid-template-columns:22px 1fr 40px 42px 66px 40px;gap:4px;align-items:center;padding:3px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}
+.mv{padding:0 4px!important;font-size:11px!important;line-height:18px}.prow.head{font-size:11px;color:#888;border-bottom:1px solid #ddd}
+.prow input[type=text]{padding:3px 5px!important;font-size:12px!important}
+.prow .nm small{color:#888;display:block;font-size:11px}
+.expbar{margin:6px 0;padding:7px 10px;border-radius:6px;font-size:12px;line-height:1.6}.expbar.ok{background:#e8f5e9;color:#256029}.expbar.bad{background:#fde2e2;color:#b00020;font-weight:700}
+.warn-exp{background:#fff4d6!important;border-color:#e0a800!important}
+.crow{display:flex;gap:6px;align-items:flex-start;padding:4px 0;border-bottom:1px dashed #e5e7eb;font-size:13px}
+.crow .px{margin-left:auto;white-space:nowrap;color:#555;font-size:12px;text-align:right}
+.crow.dis{opacity:.42}
+.tag{display:inline-block;font-size:10px;padding:0 5px;border-radius:8px;background:#fde2e2;color:#b00020;margin-left:4px}
+.tag.sp{background:#fff0c2;color:#8a5a00}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}
+button{font:inherit;font-size:12px;padding:5px 10px;border:1px solid #cfd3da;background:#fff;border-radius:6px;cursor:pointer}
+button:hover{background:#f3f4f6}
+button.primary{background:#2f6fe4;color:#fff;border-color:#2f6fe4;font-size:14px;padding:9px 14px;width:100%;margin-top:10px}
+button.primary:hover{background:#2459bd}
+#checks{margin-top:10px;padding:8px 10px;border-radius:6px;background:#fff8e1;font-size:12px;line-height:1.7;display:none}
+#checks.on{display:block}
+.hint{font-size:11.5px;color:#777;margin:2px 0 4px;line-height:1.5}
+.blk{border:1px solid #e1e4ea;border-radius:8px;padding:8px;margin:6px 0;background:#fafbfc}
+.blk .x{float:right;font-size:11px}
+#preview{flex:1;min-width:0;display:flex;justify-content:center}
+.sheet{width:186mm;min-height:150mm;background:#fff;padding:0;box-shadow:0 1px 6px rgba(0,0,0,.2);font-size:11px;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.sheet-in{padding:8mm 6mm}
+.ttl{text-align:center;font-weight:700;font-size:17px;margin:2px 0 12px}
+table.hdr{width:100%;border-collapse:collapse;margin-bottom:12px}
+table.hdr td{padding:1px 0;font-size:11px;width:50%}
+.red{color:var(--red)}.lnk{color:var(--link);text-decoration:underline}
+.sec{font-weight:700;font-size:12px;margin:8px 0 5px}
+table.t{width:100%;border-collapse:collapse;table-layout:fixed;margin-bottom:6px}
+table.t th,table.t td{border:1px solid #000;padding:2px 3px;text-align:center;vertical-align:middle;font-size:10.5px;line-height:1.35}
+table.t th{font-weight:700}
+th.y{background:var(--y)}th.b{background:var(--b)}th.g{background:var(--g)}th.gr{background:var(--gr)}
+tr.new td{background:var(--new)}
+tr.act td{background:var(--act)}
+.zh{color:var(--red);font-size:10px;display:block}
+.nw{color:var(--red);font-weight:700;margin-right:6px}
+.foot{font-size:9px;color:#666;margin:2px 0 8px}
+.notes{margin-top:10px}
+.notes .h{font-weight:700;font-size:12px;margin-bottom:6px}
+.nb{color:var(--note);font-weight:700;font-size:10.5px;line-height:1.75;margin-bottom:10px;white-space:pre-wrap}
+.nb .r{color:var(--red)}
+.empty{padding:40px;text-align:center;color:#999}
+@page{size:A4;margin:12mm}
+@media print{
+  body{background:#fff}
+  #form{display:none!important}
+  #app{display:block;padding:0;max-width:none}
+  #preview{display:block}
+  .sheet{box-shadow:none;width:auto;zoom:var(--fit,1)}
+  .sheet-in{padding:0}
+}
+@media (max-width:1000px){#app{flex-direction:column}#form{width:100%;position:static;max-height:none}.sheet{width:100%}}
+</style>
+</head>
+<body>
+<div id="app">
+ <aside id="form">
+  <div style="font-size:12px;margin-bottom:6px"><a href="index.html">← 回 2027 團購價目表</a></div>
+  <h1>📄 開團方案產生器</h1>
+  <div class="sub">價格自動帶入「2027 團購價目表」（資料更新：<span id="upd"></span>）。勾一勾 → 右邊即時預覽 → 按「輸出 PDF」。</div>
+
+  <h2>① 基本資料</h2>
+  <label>團主名稱</label><input type="text" id="kol" placeholder="例：漢克">
+  <div class="row2"><div><label>開團日期（起）</label><input type="date" id="start"></div><div><label>開團日期（迄）</label><input type="date" id="end"></div></div>
+  <div class="hint" id="dayhint"></div>
+  <div class="row2"><div><label>提案日期</label><input type="date" id="pdate"></div><div><label>提案單位</label><input type="text" id="company"></div></div>
+  <div class="row2"><div><label>提案負責（部門-姓名）</label><input type="text" id="owner" placeholder="例：團購部-OOO"></div><div><label>Email</label><input type="text" id="email"></div></div>
+  <div class="hint">提案負責、Email 只存在你自己的瀏覽器，下次開啟會記得。</div>
+
+  <h2>② 單品項方案（保健品）</h2>
+  <div class="hint">預設全部品項都放進方案：<b>主推</b>的顯示 1／3／5 盒價；沒勾主推的其他體驗品只顯示單盒價。不要的品項取消「選」。<b>New!</b> 會加紅字並整列淡藍底。</div>
+  <div class="btns"><button type="button" id="selMain">只留預設主推 3 樣</button><button type="button" id="selAll">全選（其他為單盒體驗）</button><button type="button" id="selNone">全部取消</button></div>
+  <div id="plist"></div>
+  <div id="expbar"></div>
+  <div class="hint" id="expnote"></div>
+
+  <h2>③ 組合方案（A+B）</h2>
+  <div class="hint">2027 團購統一賣 A+B。每個組合至少要有 1 樣是這位團主的主推，沒有主推的會自動灰掉不能勾。團主人數多可勾很多組，請團主從中挑。</div>
+  <div class="btns"><button type="button" id="cNone">全部取消</button></div>
+  <div id="clist"></div>
+  <div id="splist"></div>
+
+  <div style="margin-top:8px"><b style="font-size:13px">自訂特殊活動列</b>（橘底，例如專案組合、限定活動）</div>
+  <div id="xlist"></div>
+  <div class="btns"><button type="button" id="addX">＋ 新增一列</button></div>
+
+  <h2>④ 合作備註</h2>
+  <div><b style="font-size:13px">💛 團購滿額贈</b></div>
+  <div id="glist"></div>
+  <div style="margin-top:6px"><b style="font-size:13px">特殊贈品</b>（團主專屬，例：杯墊下單就送；門檻空白＝下單就送）</div>
+  <div id="cglist"></div>
+  <div class="btns"><button type="button" id="addCG">＋ 新增特殊贈品</button></div>
+  <label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px"><input type="checkbox" id="glimit" checked>附註「數量有限，贈完為止」</label>
+  <div style="margin-top:10px"><b style="font-size:13px">其他備註區塊</b>（抽獎、限定活動…）</div>
+  <div id="nlist"></div>
+  <div class="btns"><button type="button" id="addN">＋ 新增備註區塊</button></div>
+
+  <h2>⑤ 輸出</h2>
+  <label>檔名（存成 PDF 時的預設檔名）</label><input type="text" id="fname">
+  <div class="hint">預設格式：團主_NISORO開團方案_開團年月（例：漢克_NISORO開團方案_202612），可以直接改。</div>
+  <label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px"><input type="checkbox" id="foot" checked>表格下方顯示「非主推品項僅單盒體驗價」說明小字</label>
+  <div id="checks"></div>
+  <button class="primary" id="print" type="button">🖨 輸出 PDF（按下後，目的地選「另存為 PDF」）</button>
+  <div class="btns" style="margin-top:8px"><button type="button" id="reset">清除全部，重新開始</button></div>
+ </aside>
+ <main id="preview"><div class="sheet" id="sheet"></div></main>
+</div>
+
+<script>
+var DATA=/*__DATA__*/null;
+(function(){
+var KEY='nisoro-proposal-v1';
+var P=DATA.products, C=DATA.combos, G=DATA.gifts;
+var pById={};P.forEach(function(p){pById[p.id]=p;});
+var $=function(id){return document.getElementById(id);};
+var fmt=function(n){return Number(n).toLocaleString('en-US');};
+var esc=function(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});};
+var unitOf=function(sp){return String(sp).split('/')[0];};
+function zhe(price,orig){if(!orig||!price)return '';var p=Math.round(price/orig*100);return '('+(p%10===0?p/10:p)+'折)';}
+function pad(n){return n<10?'0'+n:''+n;}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parse(s){if(!s)return null;var a=s.split('-');return new Date(+a[0],+a[1]-1,+a[2]);}
+function slash(s){var d=parse(s);return d?d.getFullYear()+'/'+pad(d.getMonth()+1)+'/'+pad(d.getDate()):'';}
+function range(){var a=parse(S.start),b=parse(S.end);if(!a)return '';
+ if(!b)return slash(S.start);
+ var days=Math.round((b-a)/86400000)+1;
+ var t=a.getFullYear()+'/'+pad(a.getMonth()+1)+'/'+pad(a.getDate())+'-'+(b.getFullYear()!==a.getFullYear()?b.getFullYear()+'/':'')+pad(b.getMonth()+1)+'/'+pad(b.getDate());
+ return t+(days>0?' (共'+days+'天)':'');}
+
+function giftDefault(g){
+ var o=g.options||[];
+ if(o.length===1)return o[0].name+o[0].spec+' (價值$'+fmt(o[0].value)+')';
+ var vs=o.map(function(x){return x.value;});var mn=Math.min.apply(null,vs),mx=Math.max.apply(null,vs);
+ var val=o.length?' (價值$'+fmt(mn)+(mx!==mn?'～$'+fmt(mx):'')+')':'';
+ if(o.length===2&&g.threshold>5000&&g.threshold<12000)return o.map(function(x){return x.name+x.spec;}).join('／')+' 二選一 (價值$'+o.map(function(x){return fmt(x.value);}).join('／$')+')';
+ return g.gift+(g.note?'（'+g.note+'）':'')+val;
+}
+
+var S;
+function fresh(){
+ var today=new Date();
+ S={kol:'',start:'',end:'',pdate:iso(today),company:DATA.company,owner:'',email:'',
+    order:P.map(function(p){return p.id;}),prods:{},combos:{},extra:[],gtier:{},cgift:[],glimit:true,notes:[],fname:'',fnameManual:false,foot:true};
+ P.forEach(function(p){S.prods[p.id]={on:true,main:DATA.defaultMain.indexOf(p.id)>=0,isNew:DATA.newFlags.indexOf(p.id)>=0,exp:DATA.expiry[p.id]||''};});
+ G.forEach(function(g,i){S.gtier[i]={on:false,th:g.threshold,text:giftDefault(g)};});
+}
+function load(){
+ fresh();
+ try{var s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){
+   ['kol','start','end','pdate','company','owner','email','fname','fnameManual','foot','glimit'].forEach(function(k){if(s[k]!==undefined)S[k]=s[k];});
+   Object.keys(S.prods).forEach(function(id){if(s.prods&&s.prods[id]){var e=S.prods[id].exp;Object.assign(S.prods[id],s.prods[id]);S.prods[id].exp=e;}});
+   if(s.order){var o=s.order.filter(function(id){return pById[id];});P.forEach(function(p){if(o.indexOf(p.id)<0)o.push(p.id);});S.order=o;}
+   if(s.combos)S.combos=s.combos;if(s.extra)S.extra=s.extra;if(s.cgift)S.cgift=s.cgift;if(s.notes)S.notes=s.notes;
+   if(s.gtier)Object.keys(S.gtier).forEach(function(i){if(s.gtier[i])Object.assign(S.gtier[i],s.gtier[i]);});
+ }}catch(e){}
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+
+// ── 組合是否可用 ──
+function comboOk(c){return c.items.some(function(it){return S.prods[it.id]&&S.prods[it.id].main;});}
+function comboName(c){return c.items.map(function(it){var p=pById[it.id];return p?p.short:it.id;}).join('＋');}
+
+// ── 表單 ──
+function buildForm(){
+ $('upd').textContent=DATA.updated.split(' ')[0];
+ $('expnote').textContent=DATA.expiryNote;
+ // 單品
+ var h='<div class="prow head"><span>選</span><span>品項</span><span>主推</span><span>New!</span><span>效期</span><span>順序</span></div>';
+ dispOrder().forEach(function(p){h+='<div class="prow" data-id="'+p.id+'"><input type="checkbox" class="pOn"><span class="nm">'+esc(p.short)+'<small>'+esc(p.spec)+'・官網 $'+fmt(p.official)+'</small></span><label style="margin:0"><input type="checkbox" class="pMain"></label><label style="margin:0"><input type="checkbox" class="pNew"></label><input type="text" class="pExp" placeholder="2029.01"><span><button type="button" class="mv pUp" title="往上">▲</button><button type="button" class="mv pDn" title="往下">▼</button></span></div>';});
+ $('plist').innerHTML=h;
+ // 組合
+ var a='',b='';
+ C.forEach(function(c){
+  var row='<div class="crow" data-id="'+c.id+'"><input type="checkbox" class="cOn"><span>'+esc(comboName(c))+(c.special?'<span class="tag sp">專案</span>':'')+(c.hold?'<span class="tag">'+esc(c.hold)+'</span>':'')+'</span><span class="px">$'+fmt(c.price)+'</span></div>';
+  if(c.special)b+=row;else a+=row;});
+ $('clist').innerHTML=a;
+ $('splist').innerHTML=b?'<div class="hint" style="margin-top:8px"><b>專案組合（A+B+C）</b>：不是一般團購的做法，只有特殊團／專案才放。</div>'+b:'';
+ // 滿額贈
+ var g='';
+ G.forEach(function(x,i){g+='<div class="blk" data-i="'+i+'"><label style="display:flex;gap:6px;align-items:center;color:#222;font-size:13px;margin:0"><input type="checkbox" class="gOn">滿 $</label><input type="number" class="gTh" style="width:110px;margin-left:4px;padding:3px 6px"><input type="text" class="gTxt" style="margin-top:4px"></div>';});
+ $('glist').innerHTML=g;
+}
+function syncForm(){
+ $('kol').value=S.kol;$('start').value=S.start;$('end').value=S.end;$('pdate').value=S.pdate;$('company').value=S.company;$('owner').value=S.owner;$('email').value=S.email;$('fname').value=S.fname;$('foot').checked=S.foot;$('glimit').checked=S.glimit;
+ document.querySelectorAll('.prow[data-id]').forEach(function(r){var s=S.prods[r.dataset.id];r.querySelector('.pOn').checked=s.on;r.querySelector('.pMain').checked=s.main;r.querySelector('.pNew').checked=s.isNew;r.querySelector('.pExp').value=s.exp;});
+ document.querySelectorAll('.blk[data-i]').forEach(function(r){var s=S.gtier[r.dataset.i];r.querySelector('.gOn').checked=s.on;r.querySelector('.gTh').value=s.th;r.querySelector('.gTxt').value=s.text;});
+ syncCombos();renderX();renderN();renderCG();
+}
+function syncCombos(){
+ document.querySelectorAll('.crow[data-id]').forEach(function(r){
+  var c=C.filter(function(x){return x.id===r.dataset.id;})[0];var ok=comboOk(c)&&!c.hold;
+  var cb=r.querySelector('.cOn');
+  if(!ok&&S.combos[c.id])delete S.combos[c.id];
+  cb.disabled=!ok;cb.checked=!!S.combos[c.id];r.classList.toggle('dis',!ok);});
+}
+function renderX(){
+ var h='';S.extra.forEach(function(x,i){h+='<div class="blk" data-i="'+i+'"><a href="#" class="x xDel">刪除</a>'+
+  '<label style="margin-top:0">項目名稱</label><input type="text" class="xName" value="'+esc(x.name)+'">'+
+  '<label>項目補充（括號小字，可空白）</label><input type="text" class="xSub" value="'+esc(x.sub)+'">'+
+  '<div class="row2"><div><label>規格</label><input type="text" class="xSpec" value="'+esc(x.spec)+'"></div><div><label>原價</label><input type="number" class="xOrig" value="'+esc(x.orig)+'"></div><div><label>團購價</label><input type="number" class="xPrice" value="'+esc(x.price)+'"></div></div></div>';});
+ $('xlist').innerHTML=h;
+}
+function renderCG(){
+ var h='';S.cgift.forEach(function(x,i){h+='<div class="blk" data-i="'+i+'"><a href="#" class="x cgDel">刪除</a><label style="margin-top:0">門檻（空白＝下單就送）</label><input type="number" class="cgTh" value="'+esc(x.th)+'" placeholder="例：6999，或空白"><label>贈品</label><input type="text" class="cgTxt" value="'+esc(x.text)+'" placeholder="例：TYSOLA 杯墊"></div>';});
+ $('cglist').innerHTML=h;
+}
+function renderN(){
+ var h='';S.notes.forEach(function(n,i){h+='<div class="blk" data-i="'+i+'"><a href="#" class="x nDel">刪除</a>'+
+  '<label style="margin-top:0">標題</label><input type="text" class="nTitle" value="'+esc(n.title)+'" placeholder="例：12月團購限定活動">'+
+  '<label>標題後面的紅字（可空白）</label><input type="text" class="nRed" value="'+esc(n.red)+'">'+
+  '<label>內容（一行一條）</label><textarea class="nBody">'+esc(n.body)+'</textarea></div>';});
+ $('nlist').innerHTML=h;
+}
+
+// ── 預覽 ──
+function dispOrder(){var l=S.order.map(function(id){return pById[id];});return l.filter(function(p){return S.prods[p.id].main;}).concat(l.filter(function(p){return !S.prods[p.id].main;}));}
+function pickedProducts(){
+ return dispOrder().filter(function(p){return S.prods[p.id].on;});
+}
+function autoName(){
+ var d=parse(S.start);var ym=d?d.getFullYear()+pad(d.getMonth()+1):'';
+ return [S.kol||'團主','NISORO開團方案',ym].filter(Boolean).join('_');
+}
+function allTiers(){var t=[];G.forEach(function(g,i){var x=S.gtier[i];if(x.on&&x.text)t.push({th:Number(x.th)||0,text:x.text});});
+ S.cgift.forEach(function(x){if(x.text)t.push({th:Number(x.th)||0,text:x.text});});
+ return t.sort(function(a,b){return a.th-b.th;});}
+function sheetHTML(){
+ var ps=pickedProducts();
+ var cs=C.filter(function(c){return S.combos[c.id]&&comboOk(c)&&!c.hold;});
+ var h='<div class="sheet-in"><div class="ttl">NISORO開團方案</div>';
+ h+='<table class="hdr"><tr><td>團主名稱｜'+esc(S.kol)+'</td><td>提案單位｜'+esc(S.company)+'</td></tr>'+
+    '<tr><td class="red">開團日期｜'+esc(range())+'</td><td>統一編號｜'+esc(DATA.taxId)+'</td></tr>'+
+    '<tr><td>提案日期｜'+esc(slash(S.pdate))+'</td><td>提案負責｜'+esc(S.owner)+'</td></tr>'+
+    '<tr><td></td><td class="lnk">'+esc(S.email)+'</td></tr></table>';
+ if(ps.length){
+  h+='<div class="sec">單品項方案(保健品)</div><table class="t"><colgroup><col style="width:30%"><col style="width:10%"><col style="width:9%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:11.5%"><col style="width:9.5%"></colgroup>'+
+   '<tr><th rowspan="2" class="y">項目</th><th rowspan="2" class="y">規格</th><th rowspan="2" class="y">原價</th><th colspan="3" class="b">團購價</th><th rowspan="2" class="g">效期</th></tr>'+
+   '<tr><th class="gr">單盒</th><th class="gr">3盒組</th><th class="gr">5盒組</th></tr>';
+  ps.forEach(function(p){var s=S.prods[p.id];
+   var cell=function(q){var pr=p.tiers[q];if(!pr)return '<td>—</td>';var o=p.official*Number(q);return '<td>'+fmt(pr)+'<span class="zh">'+zhe(pr,o)+'</span></td>';};
+   h+='<tr'+(s.isNew?' class="new"':'')+'><td>'+(s.isNew?'<span class="nw">New!</span>':'')+esc(p.name)+'</td><td>'+esc(p.spec)+'</td><td>'+fmt(p.official)+'</td>'+
+      cell('1')+(s.main?cell('3')+cell('5'):'<td>—</td><td>—</td>')+'<td>'+esc(s.exp)+'</td></tr>';});
+  h+='</table>';
+  if(S.foot&&ps.some(function(p){return !S.prods[p.id].main;}))h+='<div class="foot">※ 非主推品項僅提供單盒體驗價；3盒組、5盒組為團主主推品項限定。</div>';
+ }
+ if(cs.length||S.extra.length){
+  h+='<div class="sec">組合方案(保健品)</div><table class="t"><colgroup><col style="width:30%"><col style="width:10%"><col style="width:9%"><col style="width:34.5%"><col style="width:9.5%"></colgroup>'+
+   '<tr><th class="y">項目</th><th class="y">規格</th><th class="y">原價</th><th class="b">團購價</th><th class="g">效期</th></tr>';
+  cs.forEach(function(c){var orig=0;var names=c.items.map(function(it){var p=pById[it.id];orig+=p.official*it.qty;return esc(p.name)+' ('+esc(unitOf(p.spec))+')'+(it.qty>1?' ×'+it.qty:'');});
+   h+='<tr><td>'+names.join('<br>')+'</td><td>各1</td><td>'+fmt(orig)+'</td><td>'+fmt(c.price)+' <span class="red">'+zhe(c.price,orig)+'</span></td><td>/</td></tr>';});
+  S.extra.forEach(function(x){if(!x.name&&!x.price)return;
+   h+='<tr class="act"><td>'+esc(x.name)+(x.sub?'<br>'+esc(x.sub):'')+'</td><td>'+esc(x.spec)+'</td><td>'+(x.orig?fmt(x.orig):'')+'</td><td>'+(x.price?fmt(x.price)+(x.orig?' <span class="red">'+zhe(+x.price,+x.orig)+'</span>':''):'')+'</td><td>/</td></tr>';});
+  h+='</table>';
+ }
+ // 備註
+ var nb='';
+ var tiers=allTiers();
+ if(tiers.length){
+  nb+='<div class="nb">💛 團購滿額贈｜'+(tiers.length===3?'三階段':tiers.length+'階段')+'滿額贈：\n'+tiers.map(function(t,i){return (i+1)+'. '+(t.th>0?'滿額$'+fmt(t.th)+'送 ':'下單就送 ')+esc(t.text);}).join('\n')+(S.glimit?'\n（數量有限，贈完為止）':'')+'</div>';
+ }
+ S.notes.forEach(function(n){if(!n.title&&!n.body)return;nb+='<div class="nb">💛 '+esc(n.title)+(n.red?' <span class="r">'+esc(n.red)+'</span>':'')+(n.body?'\n'+esc(n.body):'')+'</div>';});
+ if(nb)h+='<div class="notes"><div class="h">合作備註</div>'+nb+'</div>';
+ if(!ps.length&&!cs.length&&!S.extra.length&&!nb)h+='<div class="empty">← 從左邊勾選品項，這裡就會出現方案</div>';
+ return h+'</div>';
+}
+function expDays(){var d=parse(DATA.expiryUpdated);return d?Math.floor((new Date()-d)/86400000):null;}
+function expBar(){var n=expDays(),el=$('expbar');if(n===null){el.innerHTML='';return;}
+ var stale=n>30;el.className='expbar '+(stale?'bad':'ok');
+ el.innerHTML=(stale?'⚠ ':'')+'效期資料更新日：'+slash(DATA.expiryUpdated)+'（'+n+' 天前）'+(stale?'<br>超過 30 天沒更新了！請先跟馬馬確認最新效期，再請 Claude 更新。':'<br>效期每批進貨都不同；這裡的修改只限這一次輸出，重新整理會回到資料庫的效期。');}
+function checks(){
+ var m=[];
+ if(!S.kol)m.push('還沒填團主名稱');
+ if(!S.start||!S.end)m.push('還沒選開團日期');
+ else if(parse(S.end)<parse(S.start))m.push('結束日期早於開始日期');
+ if(!S.owner||!S.email)m.push('提案負責／Email 還沒填');
+ var ps=pickedProducts();
+ if(!ps.length)m.push('還沒勾任何單品項');
+ if(ps.length&&!ps.some(function(p){return S.prods[p.id].main;}))m.push('沒有勾任何主推品項');
+ ps.forEach(function(p){if(!S.prods[p.id].exp)m.push('「'+p.short+'」效期還沒填');});
+ var gn=allTiers().length;
+ if(gn&&gn!==3)m.push('滿額贈目前勾了 '+gn+' 階，每一檔固定是三階');
+ if(!gn)m.push('沒有勾滿額贈（如果這檔有，請照馬馬公布的勾選）');
+ var el=$('checks');el.innerHTML=m.length?'<b>輸出前檢查：</b><br>'+m.map(function(x){return '・'+esc(x);}).join('<br>'):'';el.classList.toggle('on',m.length>0);
+ document.querySelectorAll('.prow[data-id]').forEach(function(r){var s=S.prods[r.dataset.id];r.querySelector('.pExp').classList.toggle('warn-exp',s.on&&!s.exp);});
+}
+function render(){
+ if(!S.fnameManual){S.fname=autoName();$('fname').value=S.fname;}
+ var d=parse(S.start),e=parse(S.end);
+ $('dayhint').textContent=(d&&e&&e>=d)?'→ '+range():'';
+ var sh=$('sheet');sh.style.removeProperty('--fit');sh.innerHTML=sheetHTML();
+ var avail=273/25.4*96,hh=sh.scrollHeight;sh.style.setProperty('--fit',hh>avail?Math.max(.55,(avail/hh)*.97).toFixed(3):'1');
+ expBar();checks();save();
+}
+
+// ── 事件 ──
+function bind(){
+ ['kol','start','end','pdate','company','owner','email'].forEach(function(k){$(k).addEventListener('input',function(){S[k]=this.value;render();});});
+ $('fname').addEventListener('input',function(){S.fname=this.value;S.fnameManual=true;render();});
+ $('foot').addEventListener('change',function(){S.foot=this.checked;render();});
+ $('glimit').addEventListener('change',function(){S.glimit=this.checked;render();});
+ $('plist').addEventListener('input',function(ev){var r=ev.target.closest('.prow[data-id]');if(!r)return;var s=S.prods[r.dataset.id],t=ev.target;
+  if(t.classList.contains('pOn'))s.on=t.checked;if(t.classList.contains('pMain')){s.main=t.checked;if(t.checked)s.on=true;buildForm();syncForm();render();return;}
+  if(t.classList.contains('pNew'))s.isNew=t.checked;if(t.classList.contains('pExp'))s.exp=t.value;render();});
+ $('plist').addEventListener('click',function(ev){var t=ev.target;if(!t.classList.contains('pUp')&&!t.classList.contains('pDn'))return;
+  var id=t.closest('.prow[data-id]').dataset.id,i=S.order.indexOf(id),main=S.prods[id].main,step=t.classList.contains('pUp')?-1:1,j=i+step;
+  while(j>=0&&j<S.order.length&&S.prods[S.order[j]].main!==main)j+=step;
+  if(j<0||j>=S.order.length)return;
+  var a=S.order[i];S.order[i]=S.order[j];S.order[j]=a;buildForm();syncForm();render();});
+ $('selMain').onclick=function(){P.forEach(function(p){S.prods[p.id].on=DATA.defaultMain.indexOf(p.id)>=0;S.prods[p.id].main=DATA.defaultMain.indexOf(p.id)>=0;});syncForm();render();};
+ $('selAll').onclick=function(){P.forEach(function(p){S.prods[p.id].on=true;});syncForm();render();};
+ $('selNone').onclick=function(){P.forEach(function(p){S.prods[p.id].on=false;});syncForm();render();};
+ var cl=function(ev){var r=ev.target.closest('.crow[data-id]');if(!r||!ev.target.classList.contains('cOn'))return;if(ev.target.checked)S.combos[r.dataset.id]=true;else delete S.combos[r.dataset.id];render();};
+ $('clist').addEventListener('change',cl);$('splist').addEventListener('change',cl);
+ $('cNone').onclick=function(){S.combos={};syncCombos();render();};
+ $('glist').addEventListener('input',function(ev){var r=ev.target.closest('.blk[data-i]');if(!r)return;var s=S.gtier[r.dataset.i];if(ev.target.classList.contains('gOn'))s.on=ev.target.checked;if(ev.target.classList.contains('gTh'))s.th=ev.target.value;if(ev.target.classList.contains('gTxt'))s.text=ev.target.value;render();});
+ $('addCG').onclick=function(){S.cgift.push({th:'',text:''});renderCG();render();};
+ $('cglist').addEventListener('input',function(ev){var r=ev.target.closest('.blk[data-i]');if(!r)return;var x=S.cgift[r.dataset.i],c=ev.target.classList;if(c.contains('cgTh'))x.th=ev.target.value;if(c.contains('cgTxt'))x.text=ev.target.value;render();});
+ $('cglist').addEventListener('click',function(ev){if(ev.target.classList.contains('cgDel')){ev.preventDefault();S.cgift.splice(ev.target.closest('.blk').dataset.i,1);renderCG();render();}});
+ $('addX').onclick=function(){S.extra.push({name:'',sub:'',spec:'',orig:'',price:''});renderX();render();};
+ $('xlist').addEventListener('input',function(ev){var r=ev.target.closest('.blk[data-i]');if(!r)return;var x=S.extra[r.dataset.i],c=ev.target.classList;
+  if(c.contains('xName'))x.name=ev.target.value;if(c.contains('xSub'))x.sub=ev.target.value;if(c.contains('xSpec'))x.spec=ev.target.value;if(c.contains('xOrig'))x.orig=ev.target.value;if(c.contains('xPrice'))x.price=ev.target.value;render();});
+ $('xlist').addEventListener('click',function(ev){if(ev.target.classList.contains('xDel')){ev.preventDefault();S.extra.splice(ev.target.closest('.blk').dataset.i,1);renderX();render();}});
+ $('addN').onclick=function(){S.notes.push({title:'',red:'',body:''});renderN();render();};
+ $('nlist').addEventListener('input',function(ev){var r=ev.target.closest('.blk[data-i]');if(!r)return;var n=S.notes[r.dataset.i],c=ev.target.classList;
+  if(c.contains('nTitle'))n.title=ev.target.value;if(c.contains('nRed'))n.red=ev.target.value;if(c.contains('nBody'))n.body=ev.target.value;render();});
+ $('nlist').addEventListener('click',function(ev){if(ev.target.classList.contains('nDel')){ev.preventDefault();S.notes.splice(ev.target.closest('.blk').dataset.i,1);renderN();render();}});
+ $('reset').onclick=function(){if(!confirm('要清除所有已勾選與輸入的內容嗎？（提案負責、Email 會保留）'))return;var o=S.owner,e=S.email;fresh();S.owner=o;S.email=e;syncForm();render();};
+ $('print').onclick=function(){var ps=pickedProducts(),n=expDays();
+  var list=ps.map(function(p){return '・'+p.short+'：'+(S.prods[p.id].exp||'（空白）');}).join('\n');
+  if(ps.length&&!confirm('請再確認一次效期（資料更新日 '+slash(DATA.expiryUpdated)+(n>30?'，已超過 30 天！':'')+'）：\n\n'+list+'\n\n都是最新的嗎？按「確定」繼續輸出。'))return;
+  var t=document.title;document.title=S.fname||autoName();render();window.print();setTimeout(function(){document.title=t;},800);};
+}
+load();buildForm();syncForm();bind();render();
+})();
+</script>
+</body>
+</html>

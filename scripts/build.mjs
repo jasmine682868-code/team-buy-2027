@@ -139,3 +139,6 @@ const out = {
 writeFileSync(`${OUT}/data.json`, JSON.stringify(out));
 writeFileSync(`${OUT}/data.js`, `// NISORO 2027 團購價目資料庫（由 team-buy-2027 自動產生，請勿手動修改）\nwindow.NISORO_PRICE_DB = ${JSON.stringify(out, null, 1)};\n`);
 console.log(`已產生 ${OUT}/index.html、${OUT}/data.json、${OUT}/data.js（組合 ${db.combos.filter((c) => previewAll || c.status === 'on').length} 個${previewAll ? '，預覽含待確認' : ''}）`);
+
+// 開團方案產生器（dist/proposal.html）：價格直接取自上面同一份 prices.json
+if (!previewAll) await import('./build-proposal.mjs');

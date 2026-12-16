@@ -101,6 +101,14 @@ for (const p of db.products) {
   if (p.status === 'on' && !existsSync(`images/products/${p.id}.png`)) warns.push(`${p.short}：還沒有去背圖 images/products/${p.id}.png`);
 }
 
+// 開團方案產生器的效期資料：太久沒更新或有空白，提醒（不擋發布）
+if (existsSync('data/proposal-defaults.json')) {
+  const pd = JSON.parse(readFileSync('data/proposal-defaults.json', 'utf8'));
+  const days = Math.floor((Date.now() - new Date(pd.expiryUpdated).getTime()) / 86400000);
+  if (!(days <= 30)) warns.push(`開團方案產生器的效期資料更新日是 ${pd.expiryUpdated}（${days} 天前），請確認最新效期後更新 data/proposal-defaults.json`);
+  const miss = db.products.filter((p) => p.status === 'on' && !pd.expiry[p.id]).map((p) => p.short);
+  if (miss.length) warns.push(`開團方案產生器：這些品項還沒有效期資料（同事要自己填）：${miss.join('、')}`);
+}
 const on = db.combos.filter((c) => c.status === 'on').length;
 console.log(`檢查檔案：${file}`);
 console.log(`商品 ${db.products.length}　體驗包 ${db.samples.length}　組合 ${db.combos.length}（上架 ${on}、特殊情況 ${db.combos.filter((c) => c.status === 'special').length}、待確認 ${db.combos.filter((c) => c.status === 'review').length}）\n`);

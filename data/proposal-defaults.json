@@ -1,0 +1,17 @@
+{
+  "company": "康鮮國際股份有限公司",
+  "taxId": "24939499",
+  "expiryUpdated": "2026-12-10",
+  "expiryNote": "效期預設值取自 2026/12 的方案，每批不同，開方案前請確認",
+  "expiry": {
+    "pineapple": "2028.08",
+    "aurora": "2028.03",
+    "xtang": "2028.08",
+    "qingshuo": "2028.04",
+    "sleep": "2029.01",
+    "sugarshield": "2029.03",
+    "fishoil-mix": "2029.04",
+    "fishoil-epa": "2029.04"
+  },
+  "newFlags": ["fishoil-mix", "fishoil-epa"]
+}
