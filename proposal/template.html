@@ -125,6 +125,10 @@ table.t.gt td.lm{color:var(--red);font-weight:700}
   <h2>⑤ 合作備註</h2>
   <div><b style="font-size:13px">💛 團購滿額贈</b></div>
   <div class="hint">贈品是我們安排給客人的，不是讓客人選：每一階用<b>下拉選單</b>指定要送哪一樣（沒選的階不會輸出）。按住 ⠿ 拖曳可調整順序。門檻空白＝「下單就送」；限量空白＝不限量。特殊贈品（黃框）可從下拉選單挑，或選「自訂」直接打字，也可刪除。</div>
+  <div style="margin:6px 0;padding:8px 10px;border:1px dashed #e0a800;background:#fffbe8;border-radius:6px;font-size:12px;line-height:1.7"><b>📌 限量份數參考（內部備註，不會印在方案上）</b><br>
+   <b>一般團主</b>：第一階 150 份／第二階 100 份／第三階 50 份<br>
+   <b>中大團主</b>：第一階 300 份／第二階 150 份／第三階 100 份<br>
+   <span style="color:#777">依上面三階的順序，把份數填進各階的「限量」欄。</span></div>
   <div id="glist"></div>
   <div class="btns"><button type="button" id="addCG">＋ 新增特殊贈品／門檻</button><button type="button" id="sortG">依門檻由小到大排</button></div>
   <div style="margin-top:10px"><b style="font-size:13px">其他備註區塊</b>（抽獎、限定活動…）</div>
@@ -165,7 +169,7 @@ function range(){var a=parse(S.start),b=parse(S.end);if(!a)return '';
 
 function optLabel(g,o){var v=' (價值$'+fmt(o.value)+')';
  if(/官網體驗包/.test(g.gift))return '官網體驗包 '+o.name+o.spec+v;
- if(/試用品正裝/.test(g.gift))return '試用品正裝 '+o.name+v;
+ if(/試用品正裝/.test(g.gift))return o.name+v;
  return o.name+o.spec+v;}
 var FL=[];G.forEach(function(g,gi){(g.options||[]).forEach(function(o){FL.push({gi:gi,label:optLabel(g,o)});});});
 function stdLine(g,i){var fs=FL.filter(function(f){return f.gi===i;});return {id:'std'+i,std:true,on:false,th:g.threshold,lim:'',sel:fs.length===1?fs[0].label:'',text:''};}
@@ -191,7 +195,7 @@ function load(){
    Object.keys(S.prods).forEach(function(id){if(s.prods&&s.prods[id]){var e=S.prods[id].exp;Object.assign(S.prods[id],s.prods[id]);S.prods[id].exp=e;}});
    if(s.order){var o=s.order.filter(function(id){return pById[id];});P.forEach(function(p){if(o.indexOf(p.id)<0)o.push(p.id);});S.order=o;}
    if(s.combos)S.combos=s.combos;if(s.extra)S.extra=s.extra;if(s.notes)S.notes=s.notes;
-   if(s.glines){S.glines=s.glines;G.forEach(function(g,k){if(!S.glines.some(function(l){return l.id==='std'+k;}))S.glines.push(stdLine(g,k));});
+   if(s.glines){S.glines=s.glines;S.glines.forEach(function(l){if(l.sel&&l.sel.indexOf('試用品正裝 ')===0)l.sel=l.sel.slice(6);});G.forEach(function(g,k){if(!S.glines.some(function(l){return l.id==='std'+k;}))S.glines.push(stdLine(g,k));});
     S.glines.forEach(function(l){if(l.sel===undefined){if(l.std){var k=+l.id.slice(3),d=stdLine(G[k]||{options:[]},k);l.sel=d.sel;l.text='';}else{l.sel=l.text?'__c':'';}}});}
    else if(s.gtier||s.cgift){S.glines.forEach(function(l,k){if(s.gtier&&s.gtier[k])Object.assign(l,s.gtier[k]);});(s.cgift||[]).forEach(function(x,k){S.glines.push({id:'c'+k,std:false,on:true,th:x.th,lim:'',sel:'__c',text:x.text});});}
  }}catch(e){}
